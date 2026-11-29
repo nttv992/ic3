@@ -71,25 +71,13 @@ window.SITE_DATA = {
                   ]
                 },
                 {
-                  "title": "Chủ đề: Công dân số",
+                  "title": "Chủ đề: Giao tiếp kỹ thuật số",
                   "lessons": [
                     {
-                      "nums": "22 + 23",
-                      "name": "Quyền công dân kĩ thuật số, Ứng xử trực tuyến",
-                      "lessonUrl": "",
-                      "reviewUrl": "quiz.html?q=splv2_2223"
-                    },
-                    {
-                      "nums": "24",
-                      "name": "Dấu chân kỹ thuật số",
-                      "lessonUrl": "",
-                      "reviewUrl": "quiz.html?q=splv2_24"
-                    },
-                    {
-                      "nums": "*",
-                      "name": "Tổng hợp",
-                      "lessonUrl": "",
-                      "reviewUrl": "quiz.html?q=splv2_222324"
+                      "nums": "25, 26, 27",
+                      "name": "Giao tiếp kỹ thuật số",
+                      "lessonUrl": "https://nttv992.github.io/ic3/splv2/splv2_252627",
+                      "reviewUrl": ""
                     }
                   ]
                 },
