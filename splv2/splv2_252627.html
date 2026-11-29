@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Giao tiếp kĩ thuật số – IC3 GS6 Spark Level 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f6fd;--card:#fff;--ink:#16213e;--mute:#5b6784;--line:#dde4f3;--brand:#3b5bdb;--brand-d:#2c46b0;--on-brand:#fff;--soft:#e8edff;--key:#ffb703;--keybg:#fff3cc;--keyink:#7a5200;--hl:#ffd966;--ok:#0e8a5f;--okbg:#dcf7ea;--bad:#d03238;--badbg:#fde8e9;--tip:#6d3fd9;--lock:#e6ebf7;--shadow:0 1px 2px rgba(22,33,62,.06),0 10px 28px rgba(22,33,62,.07);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1325;--card:#171e36;--ink:#eef1fb;--mute:#a0abc8;--line:#28335a;--brand:#8aa0ff;--brand-d:#5b6fd1;--on-brand:#0e1325;--soft:#222b52;--key:#ffc83d;--keybg:#3a2f10;--keyink:#ffd86b;--hl:#6b5200;--ok:#55d9a4;--okbg:#10382b;--bad:#ff8a90;--badbg:#3d1c20;--tip:#b79cff;--lock:#1c2545;--shadow:0 1px 2px rgba(0,0,0,.3),0 10px 28px rgba(0,0,0,.25);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1325;--card:#171e36;--ink:#eef1fb;--mute:#a0abc8;--line:#28335a;--brand:#8aa0ff;--brand-d:#5b6fd1;--on-brand:#0e1325;--soft:#222b52;--key:#ffc83d;--keybg:#3a2f10;--keyink:#ffd86b;--hl:#6b5200;--ok:#55d9a4;--okbg:#10382b;--bad:#ff8a90;--badbg:#3d1c20;--tip:#b79cff;--lock:#1c2545;--shadow:0 1px 2px rgba(0,0,0,.3),0 10px 28px rgba(0,0,0,.25);color-scheme:dark}
+html{font-size:17.5px;scroll-padding-top:calc(env(safe-area-inset-top,0px) + 132px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;color:var(--ink);font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:500;line-height:1.6;background:var(--bg)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+h1,h2,h3{font-weight:800;letter-spacing:-.01em}
+.tools{display:flex;gap:6px;margin-left:auto}
+.tb{border:1px solid var(--line);background:var(--card);border-radius:12px;min-width:36px;height:36px;font:inherit;font-weight:700;color:var(--ink);cursor:pointer;transition:background .15s}
+.tb:hover{background:var(--soft)}
+.keys{position:sticky;top:calc(env(safe-area-inset-top,0px) + 64px);z-index:5;display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 14px;margin-bottom:14px;box-shadow:var(--shadow)}
+.keys b{white-space:nowrap;font-weight:800}
+.dots{flex:1;display:flex;gap:4px}
+.dot{flex:1;height:10px;border-radius:99px;background:var(--lock)}
+.dot.on{background:var(--key)}
+.btn{border:0;border-radius:14px;padding:12px 22px;background:var(--brand);color:var(--on-brand);font:700 1rem "Be Vietnam Pro",system-ui,sans-serif;box-shadow:0 3px 0 var(--brand-d);cursor:pointer;transition:transform .1s,box-shadow .1s}
+.btn:hover{filter:brightness(1.06)}
+.btn:active{transform:translateY(3px);box-shadow:0 0 0 var(--brand-d)}
+.btn.g{background:var(--soft);color:var(--brand);box-shadow:0 3px 0 var(--line)}
+.btn.g:active{box-shadow:0 0 0 var(--line)}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:24px;margin-bottom:14px;overflow:hidden;box-shadow:var(--shadow)}
+.sec:not(.done){border-color:var(--brand);box-shadow:0 0 0 4px var(--soft),var(--shadow)}
+.sec[hidden],.ph[hidden],#fin[hidden]{display:none}
+.sh{display:flex;gap:12px;align-items:center;padding:12px 12px;cursor:default}
+.sic{flex:none;width:42px;height:42px;border-radius:13px;background:var(--soft);display:grid;place-items:center;font-size:1.2rem}
+.sh b{display:block;line-height:1.3;font-weight:800}
+.sh small{color:var(--mute);font-weight:600;font-size:.82rem}
+.st{margin-left:auto;font-size:1.2rem}
+.sb{padding:0 10px 12px}
+.sec.done{box-shadow:none}
+.sec.done .sh{cursor:pointer}
+.sec.done .sic{background:var(--okbg)}
+.sec.done:not(.open) .sb{display:none}
+.sec.done .unl,.sec.done .pnx,.sec.done .pck,.sec.done .phn,.sec.done .prow{display:none}
+.fg{margin:0 auto 12px;position:relative;cursor:zoom-in;width:fit-content;max-width:100%}
+.fg img{display:block;width:auto;max-width:100%;height:auto;max-height:68vh;border-radius:16px;border:1px solid var(--line)}
+.fg figcaption{position:absolute;right:10px;bottom:10px;background:rgba(22,33,62,.82);color:#fff;font-size:.78rem;font-weight:700;border-radius:99px;padding:3px 12px}
+.txt{margin:0 0 12px}
+.txt ul{margin:6px 0 0;padding-left:1.2rem}
+.k.bad{border-left:5px solid var(--bad);padding-left:12px}
+.k.good{border-left:5px solid var(--ok);padding-left:12px}
+.k.tip{border-left:5px solid var(--tip);padding-left:12px}
+details{border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:8px;background:var(--bg)}
+summary{cursor:pointer;font-weight:700}
+summary span{color:var(--brand);font-weight:700;font-size:.9rem}
+details p{margin:8px 0 0;color:var(--mute)}
+.qt{font-weight:700;margin:0 0 10px;font-size:1.05rem}
+.it{padding:12px 0;border-top:1px solid var(--line)}
+.it p{margin:0 0 8px}
+.opts{display:flex;gap:8px;flex-wrap:wrap}
+.o{border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:8px 14px;text-align:left;font:inherit;font-weight:600;color:var(--ink);cursor:pointer;transition:border-color .12s,background .12s}
+.o:hover:not(:disabled){border-color:var(--brand);background:var(--soft)}
+.o.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.o.no{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+.o:disabled{cursor:default}
+.msg{margin:10px 0 0;font-weight:700}
+.ph{border:2px dashed var(--line);background:var(--lock);border-radius:20px;padding:14px 16px;display:flex;gap:12px;align-items:center;color:var(--mute);margin-bottom:14px}
+.ph b{display:block;color:var(--ink)}
+.ph span{font-size:1.6rem}
+#fin{text-align:center;background:var(--keybg);border:1px solid var(--key);border-radius:24px;padding:22px}
+#fin h3{margin:0 0 6px;font-size:1.4rem}
+dialog{border:1px solid var(--line);border-radius:24px;background:var(--card);color:var(--ink);max-width:min(92vw,380px);padding:22px;box-shadow:var(--shadow)}
+dialog::backdrop{background:rgba(14,19,37,.6)}
+dialog .row{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}
+#zoom{max-width:96vw;padding:8px;background:var(--card)}
+#zoom img{display:block;max-width:100%;max-height:82vh;border-radius:12px}
+.lead{margin:0 0 12px;font-size:1.05rem}
+.lead b{color:var(--brand)}
+.pl{display:grid;gap:8px;margin:0 0 12px}
+.pill{display:flex;gap:12px;align-items:center;background:var(--soft);border-radius:16px;padding:10px 14px;font-weight:600}
+.pill .em{flex:none;width:36px;height:36px;border-radius:11px;background:var(--card);display:grid;place-items:center;font-size:1.2rem}
+.pill.bad{background:var(--badbg)}
+.tag{display:inline-block;background:var(--soft);color:var(--brand);font:700 .75rem "Be Vietnam Pro",sans-serif;border-radius:99px;padding:2px 10px;margin-right:6px;vertical-align:middle}
+.pbox{margin:0 0 10px;border:1px solid var(--line);border-radius:22px;padding:10px;display:grid;gap:8px;background:var(--bg)}
+.pi{display:flex;gap:12px;align-items:center;width:100%;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:10px 14px;font:inherit;font-weight:600;color:var(--ink);cursor:pointer;text-align:left;transition:border-color .12s,background .12s}
+.pi .em{font-size:1.25rem}.pi b{flex:1;font-weight:600}.pi .fp{font-style:normal}
+.pi:hover{border-color:var(--brand)}
+.pi.sel{border-color:var(--brand);background:var(--soft)}
+.pi.ok{border-color:var(--ok);background:var(--okbg)}
+.pi.no{border-color:var(--bad);background:var(--badbg)}
+.pfb{border:1.5px dashed var(--line);border-radius:14px;padding:10px 14px;color:var(--mute);margin:0 0 10px;font-weight:600}
+.pfb.good{border:1.5px solid var(--ok);background:var(--okbg);color:var(--ink)}
+.pfb.bad{border:1.5px solid var(--bad);background:var(--badbg);color:var(--ink)}
+.pfb.hint{border:1.5px solid var(--tip);color:var(--ink)}
+.prow{display:flex;gap:8px;flex-wrap:wrap}
+.pnx[hidden]{display:none}
+.wrap{max-width:min(960px,100vw);margin:0 auto;padding:14px 8px 80px}
+.topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:6;background:var(--card);border-bottom:1px solid var(--line)}
+.topbar .wrap{display:flex;align-items:center;gap:10px;height:56px;padding:0 10px}
+.brand{display:flex;gap:8px;align-items:center;min-width:0;font-weight:800;color:var(--ink);text-decoration:none}
+.brand span:first-child{font-size:1.4rem}
+.brand span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+mark{background:linear-gradient(transparent 58%,var(--hl) 58%);color:inherit;padding:0 .12em}
+#intro h1{font-size:clamp(1.7rem,6.5vw,2.4rem);line-height:1.2;margin:4px 0 10px}
+#intro p{color:var(--mute);margin:0 0 12px;max-width:54ch}
+#intro .lock{display:inline-block;background:var(--keybg);color:var(--keyink);font-weight:700;border-radius:14px;padding:8px 16px;margin:0 0 18px;max-width:none}
+.levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.level{display:flex;flex-direction:column;gap:4px;text-align:left;border:0;border-radius:22px;padding:18px;color:#fff;font:inherit;cursor:pointer;box-shadow:var(--shadow);transition:transform .15s}
+.level:hover{transform:translateY(-2px)}
+.level .ico{width:48px;height:48px;border-radius:15px;background:rgba(255,255,255,.22);display:grid;place-items:center;font-size:1.6rem;margin-bottom:8px}
+.level h3{margin:0;font-size:1.2rem}
+.level .nm{font-weight:600;opacity:.95}
+.level .go{align-self:flex-start;margin-top:10px;font-weight:700;font-size:.88rem;background:rgba(255,255,255,.2);border-radius:99px;padding:3px 12px}
+.level.c0,.top{background:#3b5bdb}
+.level.c1,.top[data-c="1"]{background:#0b8372}
+.level.c2,.top[data-c="2"]{background:#7048e8}
+.top{display:flex;gap:14px;align-items:center;margin-bottom:12px;padding:14px 12px;border-radius:22px;color:#fff;box-shadow:var(--shadow)}
+.top>div:nth-child(2){min-width:0}
+.badge{flex:none;width:52px;height:52px;border-radius:16px;background:rgba(255,255,255,.22);display:grid;place-items:center;font-size:26px}
+.top small{display:block;font-weight:600;font-size:.82rem;opacity:.92}
+.top h1{margin:0;font-size:1.3rem;line-height:1.2}
+.chips{display:flex;gap:8px;margin-bottom:12px}
+.chip{flex:1 1 0;min-width:0;border:1.5px solid var(--line);background:var(--card);border-radius:18px;padding:8px 12px;font:inherit;font-weight:700;color:var(--ink);cursor:pointer;text-align:center;line-height:1.3;transition:background .15s}
+.chip small{display:block;font-weight:600;font-size:.76rem;color:var(--mute)}
+.chip.on{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
+.chip.on small{color:inherit;opacity:.88}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="wrap"><a class="brand" href="#" id="home"><span id="siteIcon">💬</span><span id="siteTitle">Giao tiếp kĩ thuật số</span></a>
+<div class="tools">
+<button class="tb" id="tTheme" aria-label="Đổi giao diện sáng tối">🌙</button>
+<button class="tb" id="tMinus" aria-label="Giảm cỡ chữ">A−</button>
+<button class="tb" id="tPlus" aria-label="Tăng cỡ chữ">A+</button>
+<button class="tb" id="tReset" aria-label="Học lại từ đầu">↺</button>
+</div></div></div>
+<main class="wrap">
+<div id="intro">
+<h1>Chào bạn! Cùng <mark>mở khóa</mark> bài học nào 👋</h1>
+<p>Em nhắn tin, gọi video, hỏi AI mỗi ngày. Chọn một bài để học cách giao tiếp thật lịch sự và an toàn nhé!</p>
+<p class="lock">🔒 Trả lời đúng để lấy chìa khóa 🔑 mở phần tiếp theo!</p>
+<div class="levels" id="lv"></div>
+</div>
+<div id="game" hidden>
+<div class="top" id="hd"><div class="badge" id="bd">💬</div><div><small id="sm"></small><h1 id="ti"></h1></div></div>
+<div class="chips" id="chips"></div>
+<div class="keys"><b id="kt"></b><div class="dots" id="dots"></div></div>
+<div id="flow"></div>
+<div class="ph" id="ph"><span>🔒</span><div><b>Nội dung đang bị khóa</b>Mở khóa phía trên để vào đây</div></div>
+<div id="fin" hidden><h3>🎉 Hoàn thành bài!</h3><p id="fm"></p><button class="btn" id="nx">Sang bài tiếp theo</button></div>
+</div>
+</main>
+<dialog id="dlg"><h3>🔐 Học lại từ đầu?</h3><p>Em có chắc không? Chìa khóa và điểm của cả ba bài sẽ bị xóa.</p><div class="row"><button class="btn g" id="no">Không, ở lại</button><button class="btn" id="yes">Xóa và học lại</button></div></dialog>
+<dialog id="zoom"><img id="zi" alt="Slide phóng to"></dialog>
+<script>
+var IMG={"25-4": "image/splv2/25-4.jpg", "25-6": "image/splv2/25-6.jpg", "26-4": "image/splv2/26-4.jpg", "27-4": "image/splv2/27-4.jpg"};
+var TF=["Đúng","Sai"],AP=["Thích hợp","Không thích hợp"],TT=["Tích cực","Tiêu cực"];
+var L=[
+{n:"Bài 25",t:"Quy tắc ứng xử",
+intro:[
+["Quy tắc ứng xử là gì?","<b>Quy tắc ứng xử (Etiquette)</b> là cách cư xử lịch sự với mọi người. <b>Digital etiquette (Netiquette)</b> là quy tắc ứng xử khi dùng Internet. Ngoài đời em chào hỏi lễ phép; trên mạng em nhắn tin lịch sự, bình luận tích cực.","tip"],
+["Tôn trọng – Đồng cảm – Tử tế","Ba quy tắc ứng xử khi tham gia trực tuyến: <b>Tôn trọng</b>, <b>Đồng cảm</b> và <b>Tử tế</b>.","good",[["🤝", "<b>Tôn trọng:</b> đối xử với người khác như em muốn được đối xử; không xúc phạm, chế nhạo."], ["💗", "<b>Đồng cảm:</b> hiểu và chia sẻ cảm xúc của người khác; nghĩ xem người nhận sẽ thấy thế nào trước khi gửi."], ["⭐", "<b>Tử tế:</b> chia sẻ điều tích cực; không lan truyền tin đồn, tin sai hay nội dung gây tổn thương."]],"🤝"],
+["Quy tắc cụ thể","Một số <b>quy tắc cụ thể</b> em cần nhớ khi nhắn tin, bình luận trực tuyến:","tip",[["✏️", "Viết rõ ràng, ngắn gọn; tránh viết tắt khó hiểu."], ["🔠", "Không viết toàn CHỮ HOA vì giống như đang hét.", 0], ["😅", "Không châm biếm, đùa dễ gây hiểu nhầm.", 0], ["🔍", "Kiểm tra thông tin trước khi chia sẻ."], ["🔒", "Không chia sẻ thông tin cá nhân của người khác khi chưa được phép.", 0], ["⏰", "Trả lời tin nhắn đúng hạn; nếu bận, báo cho người gửi biết."]],"📝"],
+["Quy tắc khi dùng AI","<b>AI</b> có thể giúp em viết lịch sự, rõ ràng hơn. Nhưng em cần:","tip",[["👀", "Đọc lại nội dung AI gợi ý, xem có đúng ý em không."], ["✏️", "Sửa lại cho đúng ý mình; AI không thay em hoàn toàn."], ["💬", "Kiểm tra giọng điệu, không để AI viết điều làm tổn thương người nhận."], ["🔒", "Không đưa thông tin riêng tư của người khác vào AI.", 0]],"🤖"]],
+pr:[
+{t:"Thực hành: Cư xử đúng trên mạng",q:"<span class='tag'>Thực hành</span> Chạm vào <b>tất cả</b> việc làm <b>đúng</b> quy tắc ứng xử trên mạng.",it:[["💬","Viết lời nhắn thân thiện, lịch sự cho bạn",1],["🔠","Viết toàn chữ IN HOA để gây chú ý",0],["🤔","Đọc lại tin nhắn trước khi gửi",1],["📢","Chia sẻ tin đồn về một bạn trong lớp",0],["🙏","Xin phép bạn trước khi đăng ảnh của bạn",1],["😠","Trêu chọc bạn bằng biệt danh ác ý",0]],hint:"Hãy nghĩ: em có muốn người khác đối xử với em như vậy không?",ok:"Em chọn đúng rồi! Tôn trọng, đồng cảm và tử tế là quy tắc ứng xử trên mạng."}],
+qs:[
+{q:"Tùy chọn nào là quy tắc ứng xử kĩ thuật số (Digital etiquette)?",o:["Duy trì tính tích cực trong tin nhắn và bài đăng của em.","Đưa sự hài hước và châm biếm vào tin nhắn.","Đăng các thông điệp có tính phỉ báng trên mạng.","Dùng các nguồn giả trên mạng."],i:[["",0]]},
+{q:"Với mỗi câu phát biểu về việc giao tiếp, chọn Đúng hoặc Sai.",o:TF,i:[["Đồng cảm là khả năng thấu hiểu và chia sẻ cảm xúc với người khác.",0],["Quy tắc ứng xử kĩ thuật số là quy tắc ứng xử đúng đắn trên Internet.",0],["Tôn trọng là khi bạn mong một việc gì đó xảy ra hai lần.",1]]},
+{q:"Với mỗi câu phát biểu về hoạt động giao tiếp trên môi trường số, chọn Đúng hoặc Sai.",o:TF,i:[["Phép xã giao trên môi trường số là bộ quy tắc giúp định hướng cách mọi người tương tác xã hội trên mạng.",0],["Vì không giao tiếp mặt đối mặt nên tôn trọng là điều không cần thiết.",1],["Đồng cảm là hiểu rằng phía sau thiết bị bên kia là một con người thật và có cảm xúc.",0]]}]},
+{n:"Bài 26",t:"Lựa chọn phương pháp giao tiếp",
+intro:[
+["Thư điện tử (Email)","<b>Thư điện tử (Email)</b> phù hợp khi gửi nội dung trang trọng.","good",[["📎", "Có thể đính kèm tệp."], ["⏳", "Không cần người nhận phản hồi ngay."], ["🧑‍🎓", "Ví dụ: học sinh gửi bài tập kèm tệp cho giáo viên."], ["📄", "Ví dụ: giáo viên gửi giấy xin phép tham quan cho cả lớp."]],"✉️"],
+["Tin nhắn văn bản (SMS)","<b>Tin nhắn văn bản (SMS)</b> là tin ngắn gửi qua điện thoại di động.","good",[["💬", "Tin ngắn, không trang trọng."], ["🔢", "Thường chỉ 1–3 câu."], ["📶", "Gửi được cả khi không có Internet."], ["🔔", "Hợp với thông báo nhanh, không quan trọng. Ví dụ: “Mình đến muộn nhé!”."]],"💬"],
+["Tin nhắn tức thời","<b>Tin nhắn tức thời</b> dùng để trò chuyện với người đang trực tuyến.","good",[["👥", "Giao tiếp với người đang trực tuyến."], ["📎", "Gửi được tệp, hình ảnh hoặc video kèm theo."], ["📱", "Dùng qua Zalo, Messenger."]],"⚡"],
+["Nhắn tin trong ứng dụng","<b>Nhắn tin trong ứng dụng</b> là nhắn ngay trong một ứng dụng.","good",[["🎓", "Học sinh nhắn thầy cô trong Google Classroom hoặc Microsoft Teams."], ["🎮", "Bạn bè trò chuyện khi chơi trò chơi trực tuyến."], ["👥", "Nhóm học tập trao đổi trong nhóm dự án."], ["🛡️", "Nhắn lịch sự, tôn trọng; không chia sẻ thông tin cá nhân cho người lạ."]],"📲"],
+["Gọi điện thoại","<b>Gọi điện thoại</b> giúp trao đổi nhanh và nói chuyện trực tiếp.","good",[["⏱️", "Dùng khi cần phản hồi ngay."], ["🚨", "Dùng khi có thông báo khẩn cấp."], ["🗣️", "Hợp khi nội dung phức tạp, cần trao đổi bằng lời."], ["💡", "Gọi đúng lúc, nói rõ ràng, lắng nghe, tôn trọng người nghe."]],"📞"],
+["Hội nghị truyền hình (Gọi video)","<b>Gọi video</b> giúp em trao đổi trực tiếp từ xa.","good",[["📹", "Dùng webcam, nhìn thấy nhau, nói chuyện tức thì."], ["👨‍👩‍👧‍👦", "Hợp khi nhiều người cùng tham gia."], ["🏫", "Ví dụ: học trực tuyến qua Zoom hoặc Google Meet, họp nhóm."], ["⭐", "Chọn nơi yên tĩnh, đủ ánh sáng, mạng Internet ổn định."]],"🎥"],
+["Dùng AI chỉnh sửa email","<b>AI</b> giúp email rõ ràng, lịch sự và đúng chính tả hơn.","tip",[["✨", "Câu chữ rõ ràng, giọng điệu lịch sự, phù hợp người nhận."], ["📝", "Ví dụ: “Giúp tôi chỉnh email sau cho lịch sự và rõ ràng hơn: [nội dung]”."], ["🔍", "Sau khi AI chỉnh, kiểm tra: đúng ý em không? Giọng điệu phù hợp không? Còn là lời của em không?"], ["🔒", "Không đưa địa chỉ email, số điện thoại, mật khẩu, thông tin gia đình vào AI; thay tên cụ thể bằng “giáo viên”.", 0]],"✉️"]],
+pr:[
+{t:"Thực hành: Gửi bài tập cho cô giáo",q:"<span class='tag'>Thực hành</span> Em cần gửi bài tập <b>có kèm tệp</b> cho cô giáo. Chạm vào <b>tất cả</b> cách phù hợp.",it:[["✉️","Gửi Email có đính kèm tệp",1],["🎓","Nộp trên Google Classroom",1],["📱","Nhắn tin SMS 1–3 câu",0],["📞","Gọi điện thoại cho cô",0]],hint:"Cách nào gửi kèm được tệp bài tập?",ok:"Đúng rồi! Email và nền tảng học trực tuyến gửi kèm được tệp."},
+{t:"Thực hành: Khi nào nên gọi điện?",q:"<span class='tag'>Thực hành</span> Chạm vào <b>tất cả</b> tình huống nên <b>gọi điện thoại</b>.",it:[["🚨","Báo gấp cho bố mẹ biết em cần được đón",1],["📄","Gửi giấy xin phép tham quan cho cả lớp",0],["⚡","Cần được trả lời ngay lập tức",1],["⏰","Báo “Mình đến muộn nhé!” cho bạn",0]],hint:"Gọi điện hợp khi cần phản hồi ngay hoặc có tin khẩn.",ok:"Chính xác! Gọi điện dùng khi khẩn cấp hoặc cần trả lời ngay."}],
+qs:[
+{q:"Tập tin đính kèm Email là gì?",o:["Một tập tin được gửi kèm trong Email.","Một biểu tượng trong Email.","Một đường liên kết trong Email.","Một cách để định dạng Email."],i:[["",0]]},
+{q:"Ghép từng ví dụ với loại giao tiếp phù hợp.",o:["Tin nhắn văn bản","Email","Nhắn tin trong ứng dụng","Trò chuyện bằng Video"],i:[["Gửi bài tập đã hoàn thành với nhiều tài liệu đính kèm cho giáo viên.",1],["Dùng điện thoại di động để cho ai đó biết em sẽ đến muộn so với giờ hẹn.",0],["Giao tiếp trực diện với người dùng Internet khác qua Webcam.",3],["Trò chuyện (chat) với bạn bè khi đang chơi điện tử.",2]]},
+{q:"Ghép tình huống sử dụng với phương thức giao tiếp.",o:["Hội thảo truyền hình","Email","Tin nhắn"],i:[["Tin nhắn ngắn, không trang trọng và cần phản hồi nhanh.",2],["Tin nhắn có nội dung dài và không cần phản hồi ngay.",1],["Giao tiếp và tương tác qua lại tức thì.",0]]},
+{q:"Giáo viên cần gửi giấy xin phép tham quan ngoại khóa cho cả lớp. Nên dùng phương thức nào?",o:["Gọi Video","Email","Đăng lên mạng xã hội","Gọi điện thoại"],i:[["",1]]}]},
+{n:"Bài 27",t:"Giao tiếp và ứng xử khi trực tuyến",
+intro:[
+["Lời lẽ hòa nhã, tôn trọng quyền riêng tư","Giao tiếp trực tuyến cần <b>lời lẽ hòa nhã</b> và <b>tôn trọng quyền riêng tư</b>.","good",[["😊", "Viết tin nhắn, bình luận thân thiện, tôn trọng."], ["🚫", "Không nói lời thô lỗ, thiếu văn hóa hoặc xúc phạm.", 0], ["🔒", "Không chia sẻ địa chỉ, số điện thoại, ảnh riêng tư.", 0], ["📸", "Không đăng ảnh, thông tin của người khác khi chưa hỏi ý kiến.", 0]],"💗"],
+["Nhắn đúng lúc, ngắn gọn, không viết IN HOA","Nhắn tin <b>đúng lúc</b>, <b>ngắn gọn</b> và không viết <b>IN HOA</b>.","tip",[["⏰", "Không gửi tin liên tục, không nhắn vào giờ nghỉ trưa hoặc quá khuya.", 0], ["✍️", "Viết ngắn gọn, đủ ý; nội dung phức tạp thì chia thành từng điểm."], ["🔠", "Tránh viết toàn chữ IN HOA vì giống như đang la hét; chỉ viết hoa ở đầu câu và tên riêng.", 0]],"⏰"],
+["Giao tiếp tích cực và tiêu cực","Em hãy phân biệt giao tiếp <b>tích cực</b> (✅) và <b>tiêu cực</b> (❌).","tip",[["✅", "Lời lẽ hòa nhã, khích lệ bạn bè."], ["✅", "Chia sẻ thông tin đúng sự thật."], ["✅", "Lịch sự, kính trọng thầy cô và người lớn."], ["❌", "Lời lẽ thô lỗ, không thích hợp.", 0], ["❌", "Công khai địa chỉ, thông tin cá nhân.", 0], ["❌", "Gọi thầy cô bằng biệt danh trêu chọc; viết IN HOA thể hiện tức giận.", 0]],"⚖️"],
+["Dùng AI có trách nhiệm","Dù AI viết hay gợi ý, em vẫn là <b>người chịu trách nhiệm</b> về nội dung mình gửi.","bad",[["⚠️", "AI có thể sai giọng điệu hoặc thêm ý không đúng."], ["🔄", "Quy trình: AI gợi ý → em đọc lại → sửa cho đúng ý → kiểm tra giọng điệu → gửi."], ["🚫", "Không dùng AI để giả mạo người khác, xúc phạm, bắt nạt, tung tin sai hoặc lừa dối người nhận.", 0]],"🤖"]],
+pr:[
+{t:"Thực hành: Giao tiếp tích cực",q:"<span class='tag'>Thực hành</span> Chạm vào <b>tất cả</b> việc làm <b>tích cực</b> khi giao tiếp trực tuyến.",it:[["🌟","“Bạn vẽ đẹp quá, cảm ơn bạn đã chia sẻ!”",1],["🔠","“ĐƯA BÀI CHO TÔI NGAY!”",0],["🏠","Đăng địa chỉ nhà em lên mạng xã hội",0],["📩","Nhắn cô giáo ngắn gọn, lịch sự, vào giờ phù hợp",1],["📸","Đăng ảnh của bạn khi chưa hỏi ý kiến",0],["🤖","Đọc và sửa nội dung AI gợi ý trước khi gửi",1]],hint:"Tích cực là lời lẽ hòa nhã, tôn trọng quyền riêng tư và tự chịu trách nhiệm.",ok:"Giỏi quá! Em đã nhận ra cách giao tiếp tích cực và có trách nhiệm."}],
+qs:[
+{q:"Tùy chọn nào là cách giao tiếp thích hợp trên môi trường kĩ thuật số?",o:["Dùng lời lẽ quan tâm, hòa nhã trên ứng dụng nhắn tin.","Chia sẻ địa chỉ của em trên mạng xã hội.","Trả lời Email của giáo viên và gọi giáo viên bằng tên trêu chọc ác ý.","Dùng toàn chữ IN HOA để trả lời tin nhắn."],i:[["",0]]},
+{q:"Em nên phản hồi thế nào cho phù hợp với bài đăng trên diễn đàn hỏi về sở thích cá nhân của mọi người?",o:["TÔI THÍCH CHƠI ĐIỆN TỬ VỚI BẠN MINH! CHÚNG TÔI CHƠI KHI LÀM XONG BÀI TẬP!","Tôi thích chơi bóng chày với bạn bè sau giờ học. Có thể tôi sẽ tham gia đội tuyển khu vực địa phương mùa tới.","Sưu tập đồng xu là sở thích của tôi. Jack sưu tập tem, anh ta sống trên con phố lớn trong khu. Bạn có muốn tôi kể ra những đồng xu đáng giá mà Jack có không?","Tôi sưu tập tem. Hãy cho tôi biết bạn sống ở đâu, tôi sẽ đến tận nhà và cho bạn xem bộ sưu tập tem của tôi."],i:[["",1]]},
+{q:"Trên diễn đàn bóng chày, một người viết: “Tôi từng sống ở Florida hơn 40 năm. Florida Pythons sẽ luôn là đội tôi yêu!”. Mỗi câu trả lời dưới đây thích hợp hay không?",o:AP,i:[["Có phải chú đã quá già để còn mê bóng chày không nhỉ? Bóng chày là môn cho người trẻ mà, thật đấy.",1],["Cháu có thể hiểu được sao chú lại thích đội Pythons. Nếu sống ở Florida, chắc cháu cũng sẽ rất yêu mến họ!",0],["Pythons là một đội kém cỏi, ông chú thích họ nên cũng cùng một giuộc, thế nhé!",1]]},
+{q:"Với mỗi câu phát biểu về ứng xử thích hợp khi tham gia trực tuyến, chọn Đúng hoặc Sai.",o:TF,i:[["Rất dễ nhận ra và hiểu được cảm xúc qua tin nhắn kĩ thuật số.",1],["Viết toàn chữ IN HOA khi nhắn tin chỉ ra người đó có cách giao tiếp đúng đắn và thái độ hào hứng.",1],["Nhắn tin ngắn gọn và rõ ràng giúp người nhận hiểu được ý định của em.",0]]},
+{q:"Ghép từng ví dụ với hướng dẫn thực hành phép xã giao trực tuyến.",o:["Gửi tin nhắn vào thời gian thích hợp.","Tôn trọng quyền riêng tư của người khác.","Không trao đổi thông tin về người khác mà chưa hỏi ý kiến họ.","Tránh ghi toàn chữ IN HOA."],i:[["Một bạn cùng lớp đăng ảnh về em mà chưa hỏi ý kiến.",1],["Hai người bạn trò chuyện về một bạn cùng lớp trong phần nhắn tin trực tiếp.",2],["Gửi tin nhắn trực tiếp cho giáo viên vào nửa đêm ngày cuối tuần.",0],["KÍNH GỬI THẦY/CÔ",3]]},
+{q:"Chọn Tích cực hoặc Tiêu cực cho từng ví dụ về cách giao tiếp.",o:TT,i:[["Đối xử với người khác theo cách em muốn được đối xử.",0],["Tôn trọng quyền riêng tư của người khác.",0],["Dùng lời lẽ thô lỗ hoặc không thích hợp.",1]]}]}
+];
+
+var PG=[
+{ic:"🤝",n:25,c:[[6],[],[],[]],h:[["Khi gặp người lớn, em thường cư xử thế nào?","Chào hỏi lễ phép, nói năng lịch sự, luôn mỉm cười, giữ tư thế đúng mực."],["Khi nhắn tin với bạn bè, em có cần lịch sự như khi nói chuyện trực tiếp không?","Có. Trên mạng cũng như ngoài đời: dùng lời nói tích cực, tôn trọng bạn bè, lịch sự trong lời nhắn."],["Em đã từng nhận tin nhắn khiến em buồn hoặc tức giận chưa? Em có thể làm gì?","Hít thở sâu, giữ bình tĩnh; không trả lời tin nhắn tiêu cực; chặn hoặc báo cáo; nhờ người lớn tin cậy giúp đỡ."]]},
+{ic:"📮",n:26,c:[[],[],[],[],[],[],[]],h:[["Cần báo gấp tin quan trọng cho bố mẹ, em gọi điện, nhắn tin hay gửi email?","Gọi điện, vì cần phản hồi ngay."],["Gửi bài tập kèm nhiều tệp cho giáo viên, em chọn cách nào?","Email hoặc nền tảng học tập trực tuyến, vì gửi kèm được tệp."],["Gọi video và gọi điện thoại thông thường khác nhau ở điểm gì?","Gọi video có hình và có tiếng; gọi điện thoại thông thường chỉ có tiếng."]]},
+{ic:"💬",n:27,c:[[],[],[],[]],h:[["Em đã từng nhận tin nhắn viết toàn chữ HOA chưa? Em cảm thấy thế nào?","Giống như bị la hét, rất khó chịu."],["Khi bình luận trên mạng, em có nghĩ đến cảm xúc của người đọc không?","Có. Lời lẽ nên thân thiện, tôn trọng."],["Nếu AI viết một bình luận thay em, em có chịu trách nhiệm về nội dung đó không?","Có. Em phải suy nghĩ, kiểm tra và chịu trách nhiệm về nội dung mình gửi."]]}];
+var S={on:0,l:0,d:{},a:{},fs:17.5,th:""},KEY="spark2-dtkt-v9-local",els=[],secs=[];
+try{var s0=JSON.parse(localStorage.getItem(KEY)||"null");if(s0)S=Object.assign(S,s0);if(!S.fv){S.fs=Math.max(S.fs,17.5);S.fv=1}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function $(i){return document.getElementById(i)}
+function mkS(l){var a=[{id:"kd",t:"kd"}];L[l].intro.forEach(function(c,j){a.push({id:"c"+j,t:"c",j:j})});(L[l].pr||[]).forEach(function(p,j){a.push({id:"p"+j,t:"p",j:j})});L[l].qs.forEach(function(q,j){a.push({id:"q"+j,t:"q",j:j})});return a}
+function nDone(l){var n=0;mkS(l).forEach(function(s){if(S.d[l+"-"+s.id])n++});return n}
+function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e}
+function im(p){var f=el("figure","fg"),i=new Image();i.src=IMG[PG[S.l].n+"-"+p];i.alt="Hình minh họa trong slide";f.appendChild(i);f.appendChild(el("figcaption","","🔍 Chạm để phóng to"));f.onclick=function(){$("zi").src=i.src;$("zoom").showModal()};return f}
+function build(){var l=S.l,P=PG[l];$("hd").setAttribute("data-c",l);secs=mkS(l);els=[];$("flow").innerHTML="";
+ $("bd").textContent=P.ic;$("sm").textContent="Bài "+P.n+" · Giao tiếp kĩ thuật số";$("ti").textContent=L[l].t;
+ secs.forEach(function(s,i){var e=el("section","sec"),t,sub,ic,b=el("div","sb");
+  if(s.t==="kd"){t="Khởi động: Em hãy suy nghĩ và trả lời";sub="Nội dung bài học";ic="💡";b.appendChild(im(4));
+   P.h.forEach(function(h,k){var d=el("details","","<summary>"+(k+1)+". "+h[0]+" <span>– chạm để xem gợi ý</span></summary><p>"+h[1]+"</p>");b.appendChild(d)})}
+  else if(s.t==="c"){var c=L[l].intro[s.j];t=c[0];sub="Nội dung bài học";ic=c[4]||"📖";P.c[s.j].forEach(function(p){b.appendChild(im(p))});
+   if(c[3]){b.appendChild(el("p","lead",c[1]));var pl=el("div","pl");c[3].forEach(function(x){pl.appendChild(el("div","pill"+(x[2]===0?" bad":""),"<span class='em'>"+x[0]+"</span><span>"+x[1]+"</span>"))});b.appendChild(pl)}
+   else b.appendChild(el("div","txt k "+c[2],c[1]))}
+  else if(s.t==="p"){var p=L[l].pr[s.j];t=p.t;sub="Tình huống thực hành";ic="🎯";b.appendChild(el("p","qt",p.q));
+   var bx=el("div","pbox");p.it.forEach(function(x,k){var bt=el("button","pi","<span class='em'>"+x[0]+"</span><b>"+x[1]+"</b><i class='fp'></i>");bt.dataset.k=l+"-p"+s.j+"-"+k;bx.appendChild(bt)});b.appendChild(bx);
+   b.appendChild(el("div","pfb"));
+   var pr=el("div","prow");pr.appendChild(el("button","btn g phn","💡 Gợi ý"));pr.appendChild(el("button","btn pck","✔ Kiểm tra"));b.appendChild(pr);
+   var nx=el("button","btn pnx","Tiếp tục ➜");nx.hidden=true;b.appendChild(nx)}
+  else{var q=L[l].qs[s.j];t="Luyện tập "+(s.j+1);sub="Trả lời đúng hết để lấy chìa khóa";ic="✏️";b.appendChild(el("p","qt",q.q));
+   q.i.forEach(function(it,k){var d=el("div","it");d.dataset.k=l+"-"+s.j+"-"+k;if(it[0])d.appendChild(el("p","",it[0]));var o=el("div","opts");
+    q.o.forEach(function(x,oi){var bt=el("button","o",x);bt.dataset.o=oi;o.appendChild(bt)});d.appendChild(o);b.appendChild(d)});
+   b.appendChild(el("div","msg"));var r=el("button","btn g","↺ Thử lại");r.hidden=true;r.className="btn g rt";b.appendChild(r)}
+  if(s.t==="kd"||s.t==="c"){var u=el("button","btn unl","🔑 Em đã hiểu – Mở khóa");u.onclick=function(){S.d[l+"-"+s.id]=1;save();refresh(i+1)};b.appendChild(u)}
+  var h=el("div","sh","<span class='sic'>"+ic+"</span><div><b>"+t+"</b><small>"+sub+"</small></div><span class='st'></span>");
+  h.onclick=function(){if(e.classList.contains("done"))e.classList.toggle("open")};
+  e.appendChild(h);e.appendChild(b);$("flow").appendChild(e);els.push(e);if(s.t==="q")paintQ(i);if(s.t==="p")paintP(i)});
+ refresh()}
+function paintQ(i){var e=els[i],s=secs[i],q=L[S.l].qs[s.j],all=true,ok=true;
+ e.querySelectorAll(".it").forEach(function(d,k){var a=S.a[d.dataset.k],c=q.i[k][1];if(a===undefined){all=false}else if(a!==c)ok=false;
+  d.querySelectorAll(".o").forEach(function(b,oi){b.disabled=a!==undefined;b.className="o"+(a===oi?(a===c?" ok":" no"):"")})});
+ var m=e.querySelector(".msg"),r=e.querySelector(".rt");r.hidden=!(all&&!ok);
+ m.innerHTML=all?(ok?"<span style='color:var(--ok)'>🔑 Chính xác! Em nhận được 1 chìa khóa.</span>":"<span style='color:var(--bad)'>Chưa đúng hết rồi. Bấm Thử lại, những ý đúng được giữ nguyên.</span>"):"";
+ if(all&&ok&&!S.d[S.l+"-"+s.id]){S.d[S.l+"-"+s.id]=1;save();setTimeout(function(){refresh(i+1)},900)}}
+function paintP(i,msg,cls){var e=els[i],s=secs[i],p=L[S.l].pr[s.j],done=!!S.d[S.l+"-"+s.id]||!!e._ok,w=e._w||[],f=e.querySelector(".pfb");
+ e.querySelectorAll(".pi").forEach(function(b,k){var c=p.it[k][2],sel=S.a[b.dataset.k]===1,cl="pi",m="";
+  if(done){if(c){cl+=" ok"}}
+  else if(w.indexOf(b.dataset.k)>=0){cl+=" no";m="✖️"}
+  else if(sel){if(e._chk){cl+=" ok"}else cl+=" sel"}
+  b.className=cl;b.lastChild.textContent=m;b.style.pointerEvents=done?"none":""});
+ if(done){f.className="pfb good";f.innerHTML="🎉 "+p.ok}
+ else if(msg){f.className="pfb "+(cls||"");f.innerHTML=msg}
+ else{f.className="pfb";f.innerHTML="💭 Làm xong rồi bấm Kiểm tra nhé. Cần giúp thì bấm 💡 Gợi ý."}
+ e.querySelector(".pnx").hidden=!e._ok}
+function refresh(go){var l=S.l,f=secs.findIndex(function(s){return !S.d[l+"-"+s.id]});if(f<0)f=secs.length;
+ els.forEach(function(e,i){e.hidden=i>f;var d=i<f;e.classList.toggle("done",d);if(!d)e.classList.remove("open");e.querySelector(".st").textContent=d?"✅":(i===f?"🔑":"")});
+ $("ph").hidden=f>=secs.length;$("fin").hidden=f<secs.length;
+ $("fm").textContent="Em đã mở khóa đủ "+secs.length+" chìa khóa của Bài "+PG[l].n+".";$("nx").hidden=l>=2;
+ var n=secs.length,h="";for(var i=0;i<n;i++)h+="<i class='dot"+(i<f?" on":"")+"'></i>";$("dots").innerHTML=h;$("kt").textContent="🔑 "+f+"/"+n;
+ var c="";PG.forEach(function(P,k){c+="<button class='chip"+(k===l?" on":"")+"' data-l='"+k+"'>Bài "+P.n+"<small>"+nDone(k)+"/"+mkS(k).length+" 🔑</small></button>"});$("chips").innerHTML=c;
+ if(go!==undefined){var t=go<n?els[Math.min(go,f)]:$("fin");setTimeout(function(){if(t&&!t.hidden)t.scrollIntoView({behavior:"smooth",block:"start"})},60)}}
+function renderLv(){var h="";PG.forEach(function(P,k){var n=nDone(k),t=mkS(k).length;h+="<button class='level c"+k+"' data-l='"+k+"'><div class='ico'>"+P.ic+"</div><h3>"+L[k].n+"</h3><span class='nm'>"+L[k].t+"</span><span class='go'>"+(n?"Tiếp tục":"Bấm để mở")+" · 🔑 "+n+"/"+t+"</span></button>"});$("lv").innerHTML=h}
+function show(){$("intro").hidden=!!S.on;$("game").hidden=!S.on;if(S.on)build();else renderLv();save()}
+$("lv").onclick=function(e){var b=e.target.closest(".level");if(!b)return;S.l=+b.dataset.l;S.on=1;show();scrollTo({top:0})};
+$("home").onclick=function(e){e.preventDefault();S.on=0;show();scrollTo({top:0})};
+$("chips").onclick=function(e){var b=e.target.closest(".chip");if(!b)return;S.l=+b.dataset.l;save();build();scrollTo({top:0})};
+$("nx").onclick=function(){S.l++;save();build();scrollTo({top:0})};
+$("flow").onclick=function(e){var b=e.target.closest(".o,.rt,.pi,.pck,.phn,.pnx");if(!b)return;var sec=b.closest(".sec"),i=els.indexOf(sec);
+ if(b.classList.contains("pi")){sec._chk=0;sec._w=[];S.a[b.dataset.k]=S.a[b.dataset.k]===1?0:1;save();paintP(i);return}
+ if(b.classList.contains("phn")){paintP(i,"💡 "+L[S.l].pr[secs[i].j].hint,"hint");return}
+ if(b.classList.contains("pck")){var pp=L[S.l].pr[secs[i].j],bad=[],miss=0,any=0;
+  sec.querySelectorAll(".pi").forEach(function(x,k){var on=S.a[x.dataset.k]===1,c=!!pp.it[k][2];if(on)any++;if(on&&!c)bad.push(x.dataset.k);if(c&&!on)miss++});
+  if(!any){paintP(i,"👆 Em hãy chạm chọn ít nhất một ý rồi bấm Kiểm tra nhé.","bad");return}
+  if(!bad.length&&!miss){sec._ok=1;paintP(i);return}
+  bad.forEach(function(x){S.a[x]=0});sec._w=bad;sec._chk=1;save();
+  paintP(i,bad.length?"Có ý chưa đúng (màu đỏ). Em xem lại rồi chọn lại nhé!":"Những ý em chọn đều đúng, nhưng còn thiếu. Em tìm thêm nhé!","bad");return}
+ if(b.classList.contains("pnx")){S.d[S.l+"-"+secs[i].id]=1;save();refresh(i+1);return}
+ if(b.classList.contains("rt")){var q=L[S.l].qs[secs[i].j];sec.querySelectorAll(".it").forEach(function(d,k){if(S.a[d.dataset.k]!==q.i[k][1])delete S.a[d.dataset.k]});}
+ else if(!b.disabled){S.a[b.closest(".it").dataset.k]=+b.dataset.o}
+ save();paintQ(i)};
+function prefs(){document.documentElement.style.fontSize=S.fs+"px";if(S.th)document.documentElement.setAttribute("data-theme",S.th);else document.documentElement.removeAttribute("data-theme");
+ $("tTheme").textContent=(S.th==="dark"||(!S.th&&matchMedia("(prefers-color-scheme:dark)").matches))?"☀️":"🌙"}
+$("tTheme").onclick=function(){var d=S.th==="dark"||(!S.th&&matchMedia("(prefers-color-scheme:dark)").matches);S.th=d?"light":"dark";save();prefs()};
+$("tPlus").onclick=function(){S.fs=Math.min(24,S.fs+2);save();prefs()};
+$("tMinus").onclick=function(){S.fs=Math.max(14,S.fs-2);save();prefs()};
+$("tReset").onclick=function(){$("dlg").showModal()};
+$("no").onclick=function(){$("dlg").close()};
+$("yes").onclick=function(){S.d={};S.a={};S.on=0;S.l=0;$("dlg").close();show();scrollTo({top:0})};
+$("zoom").onclick=function(){this.close()};
+prefs();show();
+</script>
+</body>
+</html>
