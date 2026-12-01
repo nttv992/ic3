@@ -214,5 +214,10 @@ window.SITE_DATA = {
     "password": "Vvt@13579",
     "videoText": "Xem video hướng dẫn tại đây",
     "videoUrl": ""
+  },
+  "lookup": {
+    "icon": "🔎",
+    "text": "Tra cứu bài tập bổ sung",
+    "url": "https://snowt.tuyethn3136.workers.dev/tra-cuu/"
   }
 };
