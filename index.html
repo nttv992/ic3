@@ -81,7 +81,7 @@ function renderReview(gi,pi,li){
   const l=(((D.groups[gi]||{}).programs||[])[pi]||{}).levels?.[li];
   if(!l){location.hash='#/';return}
   const topics=l.topics||legacy(l),doc=safeUrl(l.docUrl),col=esc(l.color||'blue');
-  const rows=t=>(t.lessons||[]).map(s=>`<div class="lrow"><span class="lnum">${esc(s.nums)}</span><span class="lname">${esc(s.name)}</span><div class="lbtns">${btn(s.lessonUrl,'les','Thẻ ghi nhớ')}${btn(s.reviewUrl,'rev','Ôn tập',gi+'/'+pi+'/'+li)}</div></div>`).join('')||'<div class="empty">Chưa có bài nào.</div>';
+  const rows=t=>(t.lessons||[]).map(s=>`<div class="lrow"><span class="lnum">${esc(s.nums)}</span><span class="lname">${esc(s.name)}</span><div class="lbtns">${btn(s.lessonUrl,'les','Bài học')}${btn(s.reviewUrl,'rev','Ôn tập',gi+'/'+pi+'/'+li)}</div></div>`).join('')||'<div class="empty">Chưa có bài nào.</div>';
   document.getElementById('app').innerHTML=`<div class="navrow"><a class="back" href="#/">← Quay lại</a>${doc?`<a class="back" href="${esc(doc)}" target="_blank" rel="noopener">📄 Tài liệu</a>`:''}</div>
     <div class="banner ${col}"><div class="bmain"><div class="ico">${esc(l.icon||'📝')}</div><h1>${esc(l.reviewTitle||l.name)}</h1></div></div>`
   +(topics.length?topics.map(t=>`<section class="topic">${t.title?`<h2>${esc(t.title)}</h2>`:''}<div class="lrows ${col}">${rows(t)}</div></section>`).join(''):'<div class="empty">Chưa có bài nào.</div>');
