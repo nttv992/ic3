@@ -96,6 +96,18 @@ a.lb.les:hover{background:#ffe9aa}
 a.lb.rev:hover{box-shadow:0 10px 20px rgba(79,107,255,.4)}
 span.lb.off{background:var(--surface);color:#a2aac2;box-shadow:none;cursor:default}
 
+/* ---------- Thanh tra cứu ---------- */
+.lookup{position:relative;display:flex;align-items:center;gap:16px;width:100%;margin:0 0 40px;padding:14px 16px 14px 14px;text-decoration:none;background:#fff;border-radius:999px;box-shadow:var(--shadow);overflow:hidden;transition:transform .2s,box-shadow .2s}
+.lookup::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#fff3d1,rgba(255,243,209,0) 55%);pointer-events:none}
+.lookup:hover{transform:translateY(-4px);box-shadow:var(--shadow-up)}
+.lookup:active{transform:translateY(-1px)}
+.lookup>*{position:relative}
+.lk-ico{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#ffd66b,#ffb347);font-size:25px;line-height:1;box-shadow:0 6px 14px rgba(255,179,71,.4);transition:transform .25s}
+.lookup:hover .lk-ico{transform:rotate(-12deg) scale(1.08)}
+.lk-text{flex:1;min-width:0;font-weight:700;font-size:clamp(16px,2.4vw,20px);line-height:1.3;color:var(--ink)}
+.lookup:hover .go{background:var(--primary);color:#fff}
+.lookup:hover .go i{transform:translateX(4px)}
+
 /* ---------- Hỗ trợ học tập ---------- */
 .support{display:grid;grid-template-columns:minmax(240px,1fr) 2fr;gap:22px;align-items:stretch}
 .k12{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:230px;padding:24px;text-align:center;text-decoration:none;color:#fff;background:linear-gradient(135deg,#5b8cff,#8a63ff);border-radius:var(--radius);box-shadow:0 16px 34px rgba(91,108,255,.35);transition:transform .2s,box-shadow .2s}
@@ -125,6 +137,9 @@ a.k12[href]:hover{transform:translateY(-6px);box-shadow:0 22px 44px rgba(91,108,
   .wrap{padding:0 14px}
   main.wrap{padding:18px 14px 36px}
   .topbar .wrap{height:58px}
+  .lookup{gap:12px;padding:10px 12px 10px 10px;margin-bottom:28px}
+  .lk-ico{width:44px;height:44px;font-size:22px}
+  .lookup .go{padding:7px 14px;font-size:14px}
   .support{grid-template-columns:1fr}
   .k12{min-height:170px}
   .levels{grid-template-columns:1fr;gap:16px}

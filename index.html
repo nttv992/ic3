@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="index.css?v=1">
+<link rel="stylesheet" href="index.css?v=3">
 </head>
 <body>
 <div class="topbar"><div class="wrap"><a href="#/"><span id="siteIcon"></span><span id="siteTitle"></span></a></div></div>
@@ -39,6 +39,13 @@ function render(){
     }).join('')+`</div></section>`;
   });
   if(!progs.length&&groups.length) h+=`<div class="empty">Chưa có chương trình nào.</div>`;
+
+  // ---- Thanh tra cứu (phía trên Web hỗ trợ học tập) ----
+  const lk=D.lookup||{}, lkUrl=safeUrl(lk.url);
+  if(lkUrl){
+    h+=`<a class="lookup" href="${esc(lkUrl)}"${/^https?:/i.test(lkUrl)?' target="_blank" rel="noopener noreferrer"':''}>
+      <span class="lk-ico">${esc(lk.icon||'🔎')}</span><span class="lk-text">${esc(lk.text||'Tra cứu bài tập bổ sung')}</span><span class="go">Tra cứu <i>→</i></span></a>`;
+  }
 
   // ---- Web hỗ trợ học tập (K12 Online) ----
   const sp=D.support;
