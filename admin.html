@@ -85,6 +85,7 @@ function load(){
       l.topics.forEach(t=>t.lessons=t.lessons||[]);
       l.reviewTitle=l.reviewTitle??l.name;l.docUrl=l.docUrl||'';
       delete l.reviews;delete l.reviewIcon;delete l.lessonUrl;delete l.reviewUrl})));
+    D.lookup=Object.assign({icon:'🔎',text:'Tra cứu bài tập bổ sung',url:''},D.lookup||{});
     render();msg('')};
   sc.onerror=()=>{$('editor').innerHTML='<div class="empty">Không tải được data.js</div>'};
   document.body.appendChild(sc);
@@ -124,6 +125,11 @@ function render(){
     h+=`<div class="bar"><button class="b" data-act="addProg" data-i="${gi}">+ Thêm chương trình</button></div></div>`;
   });
   h+=`<div class="card"><button class="b p" data-act="addGroup">+ Thêm cấp học (vd: THCS)</button></div>`;
+  const lk=D.lookup;
+  h+=`<div class="card"><h3>🔎 Thanh tra cứu (hiện phía trên mục Web hỗ trợ học tập)</h3>
+    <div class="g3">${input('lookup.icon','Icon',lk.icon)}${input('lookup.text','Chữ trên thanh',lk.text,'Tra cứu bài tập bổ sung')}<div></div></div>
+    ${input('lookup.url','Link khi bấm vào thanh (để trống = ẩn thanh)',lk.url,'https://...')}
+    <small>Link mở ở tab mới. Có thể dùng https://..., quiz.html?q=... hoặc flashcard.html?...</small></div>`;
   const s=D.support;
   h+=`<div class="card"><h3>🌐 Web hỗ trợ học tập</h3>
     <div class="g3">${input('support.icon','Icon',s.icon)}${input('support.title','Tiêu đề mục',s.title)}<div></div></div>
