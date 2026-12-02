@@ -186,6 +186,12 @@ window.SITE_DATA = {
                       "name": "Test 4",
                       "lessonUrl": "",
                       "reviewUrl": "quiz.html?q=splv3_t4"
+                    },
+                    {
+                      "nums": "***",
+                      "name": "TRA CỨU ĐIỂM CÁC BÀI ÔN",
+                      "lessonUrl": "",
+                      "reviewUrl": "https://nttv992.github.io/ic3/tracuu"
                     }
                   ]
                 }
