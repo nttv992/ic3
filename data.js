@@ -193,6 +193,12 @@ window.SITE_DATA = {
                       "reviewUrl": "quiz.html?q=splv3_t4"
                     },
                     {
+                      "nums": "5",
+                      "name": "Bài random",
+                      "lessonUrl": "",
+                      "reviewUrl": "https://wit.id.vn/20262027/TiH/Spark3_Class5/BaiOnSo4/"
+                    },
+                    {
                       "nums": "***",
                       "name": "TRA CỨU ĐIỂM CÁC BÀI ÔN",
                       "lessonUrl": "",
