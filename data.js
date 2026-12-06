@@ -23,7 +23,7 @@ window.SITE_DATA = {
                       "nums": "17 đến 21",
                       "name": "Thực hành word",
                       "lessonUrl": "",
-                      "reviewUrl": "https://snowt.tuyethn3136.workers.dev/products/msoffice/word-simulator?bai=1"
+                      "reviewUrl": "https://snowt.tuyethn3136.workers.dev/products/msoffice/word/word-simulator?bai=1"
                     }
                   ]
                 },
