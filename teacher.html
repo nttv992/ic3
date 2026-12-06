@@ -23,8 +23,8 @@ const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>
 const sb=supabase.createClient(SB.url,SB.key),app=$('#app'),TYPES=['single','multi','fill','drag','match','connect','sort','tf'];
 const rc=()=>Array.from({length:6},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.random()*32|0]).join('');
 // Chỉ hiện dữ liệu của N ngày gần nhất (tính cả hôm nay). Đổi số này nếu muốn dài/ngắn hơn.
-const KEEP_DAYS=14;
-const weekStart=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(KEEP_DAYS-1));return d};
+const KEEP_DAYS=0;   // 0 = không giới hạn (hiện toàn bộ). Muốn giới hạn lại thì đặt số ngày, ví dụ 14.
+const weekStart=()=>{if(!KEEP_DAYS)return null;const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(KEEP_DAYS-1));return d};
 const dl=(name,rows)=>{const t='\ufeff'+rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download=name;a.click()};
 
 sb.auth.getSession().then(({data})=>data.session?shell():login());
@@ -63,8 +63,8 @@ async function vRes(){
     <div style="overflow-x:auto"><table id="tb"></table></div>
     <div class="pgr" id="pgb"></div></div>`;
   {const pad=n=>String(n).padStart(2,'0'),yl=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),w=weekStart();
-    $('#rd').min=yl(w);$('#rd').max=yl(new Date());
-    $('#wk').textContent='📅 Chỉ hiển thị kết quả '+KEEP_DAYS+' ngày gần nhất (từ '+pad(w.getDate())+'/'+pad(w.getMonth()+1)+'/'+w.getFullYear()+').'}
+    if(w)$('#rd').min=yl(w);$('#rd').max=yl(new Date());
+    $('#wk').textContent=w?'📅 Chỉ hiển thị kết quả '+KEEP_DAYS+' ngày gần nhất (từ '+pad(w.getDate())+'/'+pad(w.getMonth()+1)+'/'+w.getFullYear()+').':''}
   const H=['Thời gian','Trường','Lớp','Mã HS','Học sinh','Bài',...(MO?['Chế độ']:[]),'Điểm'],PS=50,COLS='id,created_at,quiz_id,student_id,student_name,score,total,'+(MO?'mode,':'')+'classes(school,name)';
   let rows=[],ids=[],pg=0,total=0;const sel=new Set();
   // mã học sinh: tải 1 lần theo id (không phụ thuộc quan hệ khóa ngoại); chưa có cột code thì để trống
@@ -79,8 +79,8 @@ async function vRes(){
     if($('#fq').value)q=q.eq('quiz_id',$('#fq').value);if($('#fc').value)q=q.eq('class_id',$('#fc').value);if(MO&&$('#fm').value)q=q.eq('mode',$('#fm').value);
     // lọc theo ngày theo giờ địa phương (từ 00:00 của "Từ ngày" đến hết ngày "Đến ngày")
     {let lo=weekStart(),hi=null;const v=$('#rd').value;
-      if(v){const d=new Date(v+'T00:00:00');if(d>lo)lo=d;hi=new Date(d);hi.setDate(hi.getDate()+1)}   // không bao giờ sớm hơn mốc N ngày
-      q=q.gte('created_at',lo.toISOString());if(hi)q=q.lt('created_at',hi.toISOString())}
+      if(v){const d=new Date(v+'T00:00:00');if(!lo||d>lo)lo=d;hi=new Date(d);hi.setDate(hi.getDate()+1)}   // không bao giờ sớm hơn mốc N ngày
+      if(lo)q=q.gte('created_at',lo.toISOString());if(hi)q=q.lt('created_at',hi.toISOString())}
     return q.order('created_at',{ascending:false}).order('id');
   };
   const upd=()=>{
@@ -150,8 +150,8 @@ async function vRes(){
     dl('ket-qua.csv',[H,...all]);
   };
   const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-  const arrows=()=>{const v=$('#rd').value;$('#dp').disabled=!!v&&v<=ymd(weekStart());$('#dn2').disabled=!v||v>=ymd(new Date())};
-  const setDay=v=>{const a=ymd(weekStart()),b=ymd(new Date());if(v&&v<a)v=a;if(v&&v>b)v=b;$('#rd').value=v||'';arrows();load(0)};
+  const arrows=()=>{const v=$('#rd').value,w=weekStart();$('#dp').disabled=!!v&&!!w&&v<=ymd(w);$('#dn2').disabled=!v||v>=ymd(new Date())};
+  const setDay=v=>{const a=weekStart()?ymd(weekStart()):'',b=ymd(new Date());if(v&&a&&v<a)v=a;if(v&&v>b)v=b;$('#rd').value=v||'';arrows();load(0)};
   const shift=n=>{const x=new Date(($('#rd').value||ymd(new Date()))+'T00:00:00');x.setDate(x.getDate()+n);setDay(ymd(x))};
   $('#rd').onchange=()=>setDay($('#rd').value);
   $('#dp').onclick=()=>shift(-1);$('#dn2').onclick=()=>shift(1);
@@ -169,7 +169,7 @@ async function vSum(){
   const MD=r=>r.mode==='exam'?'exam':'review';   // bài làm cũ chưa có chế độ được tính là ôn tập
   const LB={review:'📖 Ôn tập',exam:'📝 Kiểm tra',any:''},LBT={review:'Ôn tập',exam:'Kiểm tra',any:''};
   $('#body').innerHTML=`<div class="c noprint"><select id="ss"></select> <select id="sc"></select> <button id="srf" title="Tải lại dữ liệu mới nhất, giữ nguyên bộ lọc">🔄 Làm mới</button> ${MO?'<select id="smd" title="Chọn cách hiển thị điểm"><option value="split">📖 + 📝 Ôn tập và Kiểm tra</option><option value="exam">📝 Chỉ Kiểm tra</option><option value="review">📖 Chỉ Ôn tập</option><option value="any">Gộp (điểm cao nhất)</option></select> ':''}<button id="sex">⬇ Xuất CSV</button> <button class="g" id="spr">🖨 In</button> <button class="g" id="sop">▾ Mở tất cả</button> <button class="g" id="scol">▸ Thu gọn tất cả</button> <button class="g" id="shq"></button> <span id="sm"></span> <span id="sts" class="rsum"></span>
-    <div class="rsum">Điểm cao nhất của từng học sinh ở mỗi bài, tính trên các lần làm trong ${KEEP_DAYS} ngày gần nhất. Bấm vào tiêu đề cột (Mã HS hoặc cột điểm) để sắp xếp riêng từng lớp.${MO?' Mỗi bài có 2 cột: <b>📖 Ôn tập</b> và <b>📝 Kiểm tra</b>. Học sinh được xếp theo tổng điểm Kiểm tra, bằng điểm thì xét tổng điểm Ôn tập.':''}</div><div id="hqp" hidden style="margin-top:8px;padding-top:8px;border-top:1px dashed #d9d4c3"></div></div><div id="sout"></div>`;
+    <div class="rsum">Điểm cao nhất của từng học sinh ở mỗi bài, tính trên ${KEEP_DAYS?'các lần làm trong '+KEEP_DAYS+' ngày gần nhất':'tất cả các lần làm'}. Bấm vào tiêu đề cột (Mã HS hoặc cột điểm) để sắp xếp riêng từng lớp.${MO?' Mỗi bài có 2 cột: <b>📖 Ôn tập</b> và <b>📝 Kiểm tra</b>. Học sinh được xếp theo tổng điểm Kiểm tra, bằng điểm thì xét tổng điểm Ôn tập.':''}</div><div id="hqp" hidden style="margin-top:8px;padding-top:8px;border-top:1px dashed #d9d4c3"></div></div><div id="sout"></div>`;
   $('#sm').textContent='Đang tải…';
   const pull=async(tb,cols,since)=>{const all=[];for(let f=0;;f+=1000){let q=sb.from(tb).select(cols);if(since)q=q.gte('created_at',since);const {data,error}=await q.order('id').range(f,f+999);if(error){$('#sm').className='bad';$('#sm').textContent='Lỗi: '+error.message;return null}all.push(...(data||[]));if(!data||data.length<1000)break}return all};
   let cl,st,at,qzr,QT;
@@ -177,7 +177,7 @@ async function vSum(){
     const r=await Promise.all([
       sb.from('classes').select('id,school,name').then(r=>r.data||[]),
       pull('students','id,class_id,name,code').then(async r=>r||(($('#sm').textContent=''),await pull('students','id,class_id,name'))),   // chưa có cột code thì lấy không mã
-      pull('attempts','id,quiz_id,class_id,student_id,student_name,score,total,created_at'+(MO?',mode':''),weekStart().toISOString()),
+      pull('attempts','id,quiz_id,class_id,student_id,student_name,score,total,created_at'+(MO?',mode':''),weekStart()?weekStart().toISOString():null),
       sb.from('quizzes').select('id,title').then(r=>r.data||[])]);
     if(!r[1]||!r[2])return false;
     [cl,st,at,qzr]=r;QT=Object.fromEntries(qzr.map(q=>[q.id,q.title]));return true};
@@ -267,9 +267,10 @@ async function vSum(){
   window.onafterprint=()=>document.querySelectorAll('details.rp[data-p]').forEach(d=>{d.open=false;delete d.dataset.p});
   $('#ss').onchange=()=>{fillCls();draw()};$('#sc').onchange=draw;if(MO)$('#smd').onchange=draw;
   $('#sex').onclick=()=>{
-    const rows=[],cs=colsOf(),multi=cs.length>1;
-    SHOWN.forEach(g=>{rows.push(['Trường','Lớp','Mã HS','Học sinh',...cs.map(k=>multi?'Tổng '+LBT[k]:'Tổng điểm'),...g.qids.flatMap(q=>cs.map(k=>(QT[q]||q)+(multi?' - '+LBT[k]:'')))]);
-      g.R.forEach(r=>rows.push([g.c.school,g.c.name,r.code||'',r.name,...cs.map(k=>r.sums[k]),...g.qids.flatMap(q=>cs.map(k=>{const b=r.B[q]?.[k];return b?b.score+'/'+b.total+(k==='any'&&MO&&b.mode==='exam'?' (KT)':''):''}))]));rows.push([])});
+    // Xuất: mỗi bài 1 cột điểm (lấy điểm cao nhất giữa Kiểm tra và Ôn tập), chỉ ghi số điểm, không ghi /tổng
+    const rows=[];
+    SHOWN.forEach(g=>{rows.push(['Trường','Lớp','Mã HS','Học sinh','Tổng điểm',...g.qids.map(q=>QT[q]||q)]);
+      g.R.forEach(r=>rows.push([g.c.school,g.c.name,r.code||'',r.name,r.sums.any,...g.qids.map(q=>{const b=r.B[q]?.any;return b?b.score:''})]));rows.push([])});
     if(rows.length<2)return alert('Không có dữ liệu để xuất');
     dl('tong-hop.csv',rows);
   };
