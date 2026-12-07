@@ -60,7 +60,7 @@ window.SITE_DATA = {
                       "nums": "25, 26, 27",
                       "name": "Giao tiếp kỹ thuật số",
                       "lessonUrl": "https://nttv992.github.io/ic3/splv2/splv2_252627",
-                      "reviewUrl": "quiz.html?q=splv2_252627"
+                      "reviewUrl": ""
                     }
                   ]
                 },
