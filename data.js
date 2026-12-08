@@ -197,12 +197,6 @@ window.SITE_DATA = {
                       "name": "Bài random",
                       "lessonUrl": "",
                       "reviewUrl": "https://wit.id.vn/20262027/TiH/Spark3_Class5/BaiOnSo4/"
-                    },
-                    {
-                      "nums": "***",
-                      "name": "TRA CỨU ĐIỂM CÁC BÀI ÔN",
-                      "lessonUrl": "",
-                      "reviewUrl": "https://nttv992.github.io/ic3/tracuu"
                     }
                   ]
                 }
