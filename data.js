@@ -28,6 +28,35 @@ window.SITE_DATA = {
                   ]
                 },
                 {
+                  "title": "Chủ đề Công dân số",
+                  "lessons": [
+                    {
+                      "nums": "28",
+                      "name": "Công dân số",
+                      "lessonUrl": "https://nttv992.github.io/ic3/splv1/splv1_28293031",
+                      "reviewUrl": ""
+                    },
+                    {
+                      "nums": "29",
+                      "name": "Giao tiếp và ứng xử trên môi trường số",
+                      "lessonUrl": "https://nttv992.github.io/ic3/splv1/splv1_28293031",
+                      "reviewUrl": ""
+                    },
+                    {
+                      "nums": "30",
+                      "name": "Hành vi trực tuyến",
+                      "lessonUrl": "https://nttv992.github.io/ic3/splv1/splv1_28293031",
+                      "reviewUrl": ""
+                    },
+                    {
+                      "nums": "31",
+                      "name": "Danh tính kĩ thuật số",
+                      "lessonUrl": "https://nttv992.github.io/ic3/splv1/splv1_28293031",
+                      "reviewUrl": ""
+                    }
+                  ]
+                },
+                {
                   "title": "Ôn tập HK1",
                   "lessons": [
                     {
