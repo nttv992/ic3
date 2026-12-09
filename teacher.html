@@ -16,7 +16,7 @@ button.dg{background:#d92d20}button.dg:disabled{background:#e9e3cf;color:#999;cu
 .rhd{margin:0}details.rp>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:6px 14px;flex-wrap:wrap;font-size:16px;padding:2px 0;border-radius:8px}details.rp>summary::-webkit-details-marker{display:none}details.rp>summary::before{content:'▸';display:inline-block;width:1.2em;color:#2f6fed;font-weight:700}details.rp[open]>summary::before{content:'▾'}details.rp>summary:hover{background:#fffaf0}details.rp>summary .rs{color:#555;font-size:14px}details.rp[open]>summary{margin-bottom:6px}details.rp>summary>span:first-of-type{flex:1;min-width:200px}
 td.tt{background:#fff7d6}button.cpb{padding:2px 8px;font-size:12px;margin:0 0 0 4px;vertical-align:middle}td.gs,th.gs{border-left:2px solid #e3dcc3}table.sm th{background:#faf6e6}table.sm td.n b{font-variant-numeric:tabular-nums}
 @media print{.tabs,.noprint{display:none!important}body{background:#fff}.c{box-shadow:none;border:1px solid #ddd;page-break-inside:avoid}}
-#app.ro #del,#app.ro .rk,#app.ro #all{display:none!important}
+#app.ro #del,#app.ro .rk,#app.ro .ra{display:none!important}
 </style></head><body><main id="app"></main>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -50,115 +50,150 @@ async function hasMode(){if(MODEOK===null){try{MODEOK=!(await sb.from('attempts'
 const MLB=m=>m==='exam'?'📝 Kiểm tra':'📖 Ôn tập';
 async function vRes(){
   const MO=await hasMode();
-  const [{data:qz},{data:cl}]=await Promise.all([sb.from('quizzes').select('id,title'),sb.from('classes').select('id,school,name').order('school').order('name')]);
+  const nat=(a,b)=>String(a).localeCompare(String(b),'vi',{numeric:true});
+  const norm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase();   // bỏ dấu để gõ "khang" vẫn ra "KHANG"
+  const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
   $('#body').innerHTML=`<div class="c" id="rc"><div class="noprint"><button class="g" id="dp" title="Ngày trước">‹</button> <input type="date" id="rd"> <button class="g" id="dn2" title="Ngày sau">›</button> <button class="g" id="tdy" title="Xem kết quả của hôm nay">Hôm nay</button>
-    <select id="fq"><option value="">Tất cả bài</option>${(qz||[]).map(q=>`<option value="${esc(q.id)}">${esc(q.title)}</option>`).join('')}</select>
-    <select id="fc"><option value="">Tất cả lớp</option>${(cl||[]).map(c=>`<option value="${c.id}">${esc(c.school)} - ${esc(c.name)}</option>`).join('')}</select>
+    <select id="fq"></select>
+    <select id="fc"></select>
     ${MO?'<select id="fm" title="Lọc theo chế độ làm bài"><option value="">Mọi chế độ</option><option value="review">📖 Ôn tập</option><option value="exam">📝 Kiểm tra</option></select>':''}
-    <button id="ex" title="Xuất tất cả kết quả theo bộ lọc hiện tại (không chỉ trang này)">⬇ Xuất CSV</button>
+    <button id="rf" title="Tải lại kết quả mới nhất, giữ nguyên bộ lọc">🔄 Làm mới</button>
+    <button id="ex" title="Xuất tất cả kết quả theo bộ lọc hiện tại, sắp xếp theo lớp">⬇ Xuất CSV</button>
     <button class="g" id="rpr">🖨 In</button>
+    <button class="g" id="sop">▾ Mở tất cả</button> <button class="g" id="scol">▸ Thu gọn tất cả</button>
     <button id="clr" class="g" title="Bỏ bộ lọc, xem tất cả các ngày trong khoảng cho phép">✕ Xóa lọc</button>
     <button id="del" class="dg" disabled>🗑 Xóa đã chọn (<span id="dn">0</span>)</button> <span id="rm" class="bad"></span></div>
     <div class="rsum" id="wk"></div>
-    <div style="overflow-x:auto"><table id="tb"></table></div>
-    <div class="pgr" id="pgb"></div></div>`;
-  {const pad=n=>String(n).padStart(2,'0'),yl=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),w=weekStart();
-    if(w)$('#rd').min=yl(w);$('#rd').max=yl(new Date());
+    <div class="rsum"><span id="rsm"></span> <span id="sts"></span></div></div>
+    <div id="rout"></div>`;
+  {const pad=n=>String(n).padStart(2,'0'),w=weekStart();
+    if(w)$('#rd').min=ymd(w);$('#rd').max=ymd(new Date());
     $('#wk').textContent=w?'📅 Chỉ hiển thị kết quả '+KEEP_DAYS+' ngày gần nhất (từ '+pad(w.getDate())+'/'+pad(w.getMonth()+1)+'/'+w.getFullYear()+').':''}
-  const H=['Thời gian','Trường','Lớp','Mã HS','Học sinh','Bài',...(MO?['Chế độ']:[]),'Điểm'],PS=50,COLS='id,created_at,quiz_id,student_id,student_name,score,total,'+(MO?'mode,':'')+'classes(school,name)';
-  let rows=[],ids=[],pg=0,total=0;const sel=new Set();
+  const H=['Thời gian','Trường','Lớp','Mã HS','Học sinh','Bài',...(MO?['Chế độ']:[]),'Điểm'],COLS='id,created_at,quiz_id,class_id,student_id,student_name,score,total,'+(MO?'mode,':'')+'classes(school,name)';
+  let RAW=[],G=[],QT={},seq=0;const sel=new Set(),OPEN=new Set(),SQS={};
+  // danh sách bài + lớp cho ô lọc (tải lại khi bấm Làm mới để thấy lớp/bài mới)
+  const fillF=async()=>{
+    const [{data:qz},{data:cl}]=await Promise.all([sb.from('quizzes').select('id,title'),sb.from('classes').select('id,school,name')]);
+    const fv=$('#fq').value,cv=$('#fc').value;QT=Object.fromEntries((qz||[]).map(q=>[q.id,q.title]));
+    $('#fq').innerHTML='<option value="">Tất cả bài</option>'+(qz||[]).slice().sort((a,b)=>nat(a.title,b.title)).map(q=>`<option value="${esc(q.id)}">${esc(q.title)}</option>`).join('');
+    $('#fc').innerHTML='<option value="">Tất cả lớp</option>'+(cl||[]).slice().sort((a,b)=>nat(a.school,b.school)||nat(a.name,b.name)).map(c=>`<option value="${c.id}">${esc(c.school)} - ${esc(c.name)}</option>`).join('');
+    $('#fq').value=fv;$('#fc').value=cv};
   // mã học sinh: tải 1 lần theo id (không phụ thuộc quan hệ khóa ngoại); chưa có cột code thì để trống
   let CODE=null;
   const getCodes=async()=>{if(CODE)return CODE;CODE={};
     for(let f=0;;f+=1000){const {data,error}=await sb.from('students').select('id,code').order('id').range(f,f+999);if(error||!data)break;data.forEach(x=>CODE[x.id]=x.code||'');if(data.length<1000)break}
     return CODE};
-  const toRow=r=>[new Date(r.created_at).toLocaleString('vi-VN'),r.classes?.school||'',r.classes?.name||'',(CODE&&CODE[r.student_id])||'',r.student_name,r.quiz_id,...(MO?[MLB(r.mode)]:[]),r.score+'/'+r.total];
-  // câu truy vấn đã áp dụng bộ lọc (dùng cho cả hiển thị từng trang lẫn xuất CSV)
+  const code=r=>(CODE&&CODE[r.student_id])||'';
+  const toRow=r=>[new Date(r.created_at).toLocaleString('vi-VN'),r.classes?.school||'',r.classes?.name||'',code(r),r.student_name,r.quiz_id,...(MO?[MLB(r.mode)]:[]),r.score+'/'+r.total];
+  // câu truy vấn đã áp dụng bộ lọc (dùng cho cả hiển thị lẫn xuất CSV)
   const mk=()=>{
-    let q=sb.from('attempts').select(COLS,{count:'exact'});
+    let q=sb.from('attempts').select(COLS);
     if($('#fq').value)q=q.eq('quiz_id',$('#fq').value);if($('#fc').value)q=q.eq('class_id',$('#fc').value);if(MO&&$('#fm').value)q=q.eq('mode',$('#fm').value);
-    // lọc theo ngày theo giờ địa phương (từ 00:00 của "Từ ngày" đến hết ngày "Đến ngày")
+    // lọc theo ngày theo giờ địa phương
     {let lo=weekStart(),hi=null;const v=$('#rd').value;
       if(v){const d=new Date(v+'T00:00:00');if(!lo||d>lo)lo=d;hi=new Date(d);hi.setDate(hi.getDate()+1)}   // không bao giờ sớm hơn mốc N ngày
       if(lo)q=q.gte('created_at',lo.toISOString());if(hi)q=q.lt('created_at',hi.toISOString())}
     return q.order('created_at',{ascending:false}).order('id');
   };
+  const fetchAll=async()=>{const all=[];for(let f=0;;f+=1000){const {data,error}=await mk().range(f,f+999);if(error)return {error};all.push(...(data||[]));if(!data||data.length<1000)break}return {all}};
+  const byClass=(a,b)=>nat(a.classes?.school||'',b.classes?.school||'')||nat(a.classes?.name||'',b.classes?.name||'');
   const upd=()=>{
     $('#dn').textContent=sel.size;$('#del').disabled=!sel.size;
-    document.querySelectorAll('#tb .rk').forEach(c=>{c.checked=sel.has(c.value);c.closest('tr').classList.toggle('sel',c.checked)});
-    const a=$('#all');if(a){a.checked=ids.length>0&&sel.size===ids.length;a.indeterminate=sel.size>0&&sel.size<ids.length}
+    document.querySelectorAll('#rout .rk').forEach(c=>{c.checked=sel.has(c.value);c.closest('tr').classList.toggle('sel',c.checked)});
+    document.querySelectorAll('#rout details.rp').forEach(d=>{const a=d.querySelector('.ra'),ks=[...d.querySelectorAll('tr.rr .rk')],n=ks.filter(k=>sel.has(k.value)).length;
+      a.checked=ks.length>0&&n===ks.length;a.indeterminate=n>0&&n<ks.length});
   };
+  // phân trang riêng từng lớp: PG[idLớp] = số trang hiện tại (từ 0); PS = số dòng mỗi trang
+  const PS=20,PG={};let PRINTING=false;
   const pgList=(c,n)=>{const o=[];let p=-1;[...new Set([0,c-2,c-1,c,c+1,c+2,n-1])].filter(x=>x>=0&&x<n).sort((x,y)=>x-y).forEach(x=>{if(p>=0&&x-p>1)o.push('…');o.push(x);p=x});return o};
-  const pager=()=>{
-    const n=Math.max(1,Math.ceil(total/PS)),from=total?pg*PS+1:0,to=Math.min(total,(pg+1)*PS);
-    let h=`<span class="pi">${total?`Hiển thị ${from}–${to} / ${total} kết quả`:'Không có kết quả'}</span>`;
-    if(n>1)h+=`<button class="g" data-p="${pg-1}"${pg?'':' disabled'}>‹ Trước</button>`+
-      pgList(pg,n).map(x=>x==='…'?'<span class="pi">…</span>':`<button class="${x===pg?'cur':'g'}" data-p="${x}">${x+1}</button>`).join('')+
-      `<button class="g" data-p="${pg+1}"${pg<n-1?'':' disabled'}>Sau ›</button>`;
-    document.querySelectorAll('.pgr').forEach(e=>e.innerHTML=h);
+  // vẽ lại phần bảng + thanh trang của 1 lớp (không đụng tới ô tìm kiếm nên gõ liên tục không mất con trỏ)
+  const fill=d=>{
+    const x=G.find(k=>String(k.id)===d.dataset.k);if(!x)return;
+    const qv=norm((SQS[x.id]||'').trim());
+    const F=qv?x.R.filter(r=>(r._s??=norm(r.student_name+' '+code(r))).includes(qv)):x.R;
+    const n=Math.max(1,Math.ceil(F.length/PS));let pg=Math.min(PG[x.id]||0,n-1);PG[x.id]=pg;
+    const list=PRINTING?F:F.slice(pg*PS,pg*PS+PS);
+    d.querySelector('tbody').innerHTML=list.map(r=>`<tr class="rr"><td><input type="checkbox" class="rk" value="${r.id}"><td>${esc(new Date(r.created_at).toLocaleString('vi-VN'))}<td>${esc(code(r))}<td>${esc(r.student_name)}<td>${esc(QT[r.quiz_id]||r.quiz_id)}${MO?'<td>'+esc(MLB(r.mode)):''}<td>${esc(r.score+'/'+r.total)}</tr>`).join('')||`<tr><td colspan="${MO?7:6}" style="color:#888">${qv?'Không tìm thấy học sinh nào khớp.':'Không có kết quả.'}</tr>`;
+    const from=F.length?pg*PS+1:0,to=Math.min(F.length,(pg+1)*PS);
+    d.querySelector('.pgr').innerHTML=`<span class="pi">${F.length?`Hiển thị ${from}–${to} / ${F.length} lượt`:'Không có kết quả'}</span>`+(n>1?`<button class="g" data-p="${pg-1}"${pg?'':' disabled'}>‹ Trước</button>`+
+      pgList(pg,n).map(i=>i==='…'?'<span class="pi">…</span>':`<button class="${i===pg?'cur':'g'}" data-p="${i}">${i+1}</button>`).join('')+
+      `<button class="g" data-p="${pg+1}"${pg<n-1?'':' disabled'}>Sau ›</button>`:'');
+    d.querySelector('.rs').textContent=(qv?F.length+'/':'')+x.R.length+' lượt làm · '+x.S.size+' học sinh';
   };
-  const load=async(p)=>{
-    if(typeof p==='number')pg=p;
-    const {data,count,error}=await mk().range(pg*PS,pg*PS+PS-1);
-    if(error){if(pg>0){pg=0;return load()}$('#tb').innerHTML='<tr><td class="bad">Lỗi: '+esc(error.message)+'</tr>';return}
-    total=count||0;
-    await getCodes();
-    ids=(data||[]).map(r=>r.id);sel.clear();
-    rows=(data||[]).map(toRow);
-    $('#tb').innerHTML='<tr><th style="width:32px"><input type="checkbox" id="all" title="Chọn tất cả (trang này)">'+H.map(h=>`<th>${h}`).join('')+'</tr>'+
-      rows.map((r,i)=>`<tr class="rr"><td><input type="checkbox" class="rk" value="${ids[i]}">`+r.map(x=>`<td>${esc(x)}`).join('')+'</tr>').join('');
-    pager();upd();
+  const draw=()=>{
+    const g=new Map();
+    RAW.forEach(r=>{const k=r.class_id||'';let o=g.get(k);if(!o)g.set(k,o={id:k,school:r.classes?.school||'',name:r.classes?.name||'(Không rõ lớp)',R:[],S:new Set()});o.R.push(r);o.S.add(r.student_id||'n:'+r.student_name)});
+    G=[...g.values()].sort((a,b)=>nat(a.school,b.school)||nat(a.name,b.name));
+    $('#rsm').textContent=RAW.length?RAW.length+' kết quả · '+G.length+' lớp':'';
+    if(!G.length){$('#rout').innerHTML='<div class="c">Không có kết quả.</div>';upd();return}
+    $('#rout').innerHTML=G.map(x=>`<details class="c rp" data-k="${esc(x.id)}"${OPEN.has(x.id)||G.length===1?' open':''}><summary class="rhd"><span><b style="font-size:18px">${esc((x.school?x.school+' - ':'')+x.name)}</b></span><span class="rs"></span></summary>
+      <div class="noprint" style="margin:4px 0 8px"><input class="cq" type="search" placeholder="🔍 Tìm học sinh trong lớp này (tên hoặc mã)" size="34" autocomplete="off" value="${esc(SQS[x.id]||'')}"></div>
+      <div style="overflow-x:auto"><table><thead><tr><th style="width:32px"><input type="checkbox" class="ra" title="Chọn tất cả (trang này của lớp)"><th>Thời gian<th>Mã HS<th>Học sinh<th>Bài${MO?'<th>Chế độ':''}<th>Điểm</tr></thead><tbody></tbody></table></div>
+      <div class="pgr noprint"></div></details>`).join('');
+    document.querySelectorAll('#rout details.rp').forEach(fill);upd();
   };
-  // chuyển trang
-  $('#rc').addEventListener('click',e=>{const b=e.target.closest('.pgr button[data-p]');if(b&&!b.disabled){load(+b.dataset.p);scrollTo(0,0)}});
-  // chọn từng dòng (bấm vào ô tick hoặc bất kỳ chỗ nào trên dòng)
-  $('#tb').addEventListener('click',e=>{
-    if(e.target.id==='all'){ids.forEach(i=>e.target.checked?sel.add(i):sel.delete(i));return upd()}
+  const load=async(keepMsg)=>{
+    const my=++seq,b=$('#rf');b.disabled=true;
+    $('#rsm').className='rsum';$('#rsm').textContent='Đang tải…';
+    const [res]=await Promise.all([fetchAll(),getCodes()]);
+    if(my!==seq)return;   // đã có lần tải mới hơn (đổi bộ lọc nhanh) → bỏ kết quả cũ
+    b.disabled=false;
+    if(res.error){RAW=[];G=[];$('#rsm').textContent='';$('#rout').innerHTML='<div class="c bad">Lỗi: '+esc(res.error.message)+'</div>';return}
+    RAW=res.all;sel.clear();draw();
+    $('#sts').textContent='· Cập nhật lúc '+new Date().toLocaleTimeString('vi-VN');
+  };
+  // chọn / mở / đóng
+  $('#rout').addEventListener('click',e=>{
+    const sm=e.target.closest('summary');
+    if(sm){const d=sm.parentElement;if(d.dataset.k!==undefined)d.open?OPEN.delete(d.dataset.k):OPEN.add(d.dataset.k);return}
+    const pb=e.target.closest('.pgr button[data-p]');
+    if(pb){if(!pb.disabled){const d=pb.closest('details');PG[d.dataset.k]=+pb.dataset.p;fill(d);upd()}return}
+    if(e.target.classList.contains('ra')){const d=e.target.closest('details');
+      d.querySelectorAll('.rk').forEach(k=>e.target.checked?sel.add(k.value):sel.delete(k.value));return upd()}
     const tr=e.target.closest('tr.rr');if(!tr)return;
     const c=tr.querySelector('.rk');
     if(e.target!==c)c.checked=!c.checked;
     c.checked?sel.add(c.value):sel.delete(c.value);upd();
   });
+  $('#rout').addEventListener('input',e=>{const i=e.target.closest('input.cq'),d=i&&i.closest('details');if(!d)return;SQS[d.dataset.k]=i.value;PG[d.dataset.k]=0;fill(d);upd()});
+  const setAll=o=>document.querySelectorAll('#rout details.rp').forEach(d=>{d.open=o;o?OPEN.add(d.dataset.k):OPEN.delete(d.dataset.k)});
+  $('#sop').onclick=()=>setAll(true);$('#scol').onclick=()=>setAll(false);
+  window.onbeforeprint=()=>{PRINTING=true;document.querySelectorAll('#rout details.rp').forEach(d=>{if(!d.open){d.open=true;d.dataset.p='1'}fill(d)})};
+  window.onafterprint=()=>{PRINTING=false;document.querySelectorAll('#rout details.rp').forEach(d=>{if(d.dataset.p){d.open=false;delete d.dataset.p}fill(d)});upd()};
   $('#del').onclick=async()=>{
     if(RO)return;
     const list=[...sel];if(!list.length)return;
     if(!confirm('Xóa '+list.length+' kết quả đã chọn? Không thể hoàn tác.'))return;
-    $('#del').disabled=true;$('#rm').textContent='Đang xóa…';let n=0;
+    $('#del').disabled=true;$('#rm').className='bad';$('#rm').textContent='Đang xóa…';let n=0;
     for(let i=0;i<list.length;i+=100){
       const {data,error}=await sb.from('attempts').delete().in('id',list.slice(i,i+100)).select('id');
       if(error){$('#rm').textContent='Lỗi: '+error.message;upd();return}
       n+=(data||[]).length;
     }
-    total-=n;pg=Math.min(pg,Math.max(0,Math.ceil(total/PS)-1));   // trang cuối bị xóa hết thì lùi 1 trang
     await load();
     $('#rm').textContent=n<list.length?'Chỉ xóa được '+n+'/'+list.length+' (kiểm tra quyền trong Supabase)':'';
     if(n===list.length){$('#rm').className='good';$('#rm').textContent='Đã xóa '+n+' kết quả ✓';setTimeout(()=>{$('#rm').textContent='';$('#rm').className='bad'},3000)}
   };
-  // xuất CSV: lấy TOÀN BỘ kết quả theo bộ lọc (mỗi lần 1000 dòng), không chỉ trang đang xem
+  // xuất CSV: lấy TOÀN BỘ kết quả theo bộ lọc, sắp xếp theo lớp (giống cách hiển thị)
   $('#ex').onclick=async()=>{
     const btn=$('#ex'),old=btn.textContent;btn.disabled=true;btn.textContent='Đang xuất…';
-    await getCodes();
-    const all=[];let from=0,fail=null;
-    for(;;){
-      const {data,error}=await mk().range(from,from+999);
-      if(error){fail=error;break}
-      all.push(...(data||[]).map(toRow));
-      if(!data||data.length<1000)break;from+=1000;
-    }
+    await getCodes();const res=await fetchAll();
     btn.disabled=false;btn.textContent=old;
-    if(fail)return alert('Không xuất được: '+fail.message);
-    dl('ket-qua.csv',[H,...all]);
+    if(res.error)return alert('Không xuất được: '+res.error.message);
+    dl('ket-qua.csv',[H,...res.all.map((r,i)=>[r,i]).sort((a,b)=>byClass(a[0],b[0])||a[1]-b[1]).map(x=>toRow(x[0]))]);
   };
-  const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
   const arrows=()=>{const v=$('#rd').value,w=weekStart();$('#dp').disabled=!!v&&!!w&&v<=ymd(w);$('#dn2').disabled=!v||v>=ymd(new Date())};
-  const setDay=v=>{const a=weekStart()?ymd(weekStart()):'',b=ymd(new Date());if(v&&a&&v<a)v=a;if(v&&v>b)v=b;$('#rd').value=v||'';arrows();load(0)};
+  const setDay=v=>{const a=weekStart()?ymd(weekStart()):'',b=ymd(new Date());if(v&&a&&v<a)v=a;if(v&&v>b)v=b;$('#rd').value=v||'';arrows();load()};
   const shift=n=>{const x=new Date(($('#rd').value||ymd(new Date()))+'T00:00:00');x.setDate(x.getDate()+n);setDay(ymd(x))};
   $('#rd').onchange=()=>setDay($('#rd').value);
   $('#dp').onclick=()=>shift(-1);$('#dn2').onclick=()=>shift(1);
   $('#tdy').onclick=()=>setDay(ymd(new Date()));
-  $('#fq').onchange=$('#fc').onchange=()=>load(0);if(MO)$('#fm').onchange=()=>load(0);
+  $('#fq').onchange=$('#fc').onchange=()=>load();if(MO)$('#fm').onchange=()=>load();
   $('#clr').onclick=()=>{$('#fq').value=$('#fc').value='';if(MO)$('#fm').value='';setDay('')};
   $('#rpr').onclick=()=>window.print();
+  // 🔄 Làm mới: tải lại danh sách lớp/bài, mã học sinh và kết quả; giữ nguyên bộ lọc, lớp đang mở
+  $('#rf').onclick=async()=>{CODE=null;$('#rf').disabled=true;await fillF();load()};
+  await fillF();
   setDay(ymd(new Date()));   // mặc định: hôm nay
 }
 
