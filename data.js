@@ -195,7 +195,7 @@ window.SITE_DATA = {
                   ]
                 },
                 {
-                  "title": "MIN TEST 1",
+                  "title": "MINI TEST 1",
                   "lessons": [
                     {
                       "nums": "1",
@@ -224,7 +224,7 @@ window.SITE_DATA = {
                   ]
                 },
                 {
-                  "title": "MIN TEST 1",
+                  "title": "MINI TEST 2",
                   "lessons": [
                     {
                       "nums": "1",
