@@ -16,7 +16,8 @@ button.dg{background:#d92d20}button.dg:disabled{background:#e9e3cf;color:#999;cu
 .rhd{margin:0}details.rp>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:6px 14px;flex-wrap:wrap;font-size:16px;padding:2px 0;border-radius:8px}details.rp>summary::-webkit-details-marker{display:none}details.rp>summary::before{content:'▸';display:inline-block;width:1.2em;color:#2f6fed;font-weight:700}details.rp[open]>summary::before{content:'▾'}details.rp>summary:hover{background:#fffaf0}details.rp>summary .rs{color:#555;font-size:14px}details.rp[open]>summary{margin-bottom:6px}details.rp>summary>span:first-of-type{flex:1;min-width:200px}
 td.tt{background:#fff7d6}button.cpb{padding:2px 8px;font-size:12px;margin:0 0 0 4px;vertical-align:middle}td.gs,th.gs{border-left:2px solid #e3dcc3}table.sm th{background:#faf6e6}table.sm td.n b{font-variant-numeric:tabular-nums}
 @media print{.tabs,.noprint{display:none!important}body{background:#fff}.c{box-shadow:none;border:1px solid #ddd;page-break-inside:avoid}}
-#app.ro #del,#app.ro .rk,#app.ro .ra{display:none!important}
+#app.ro #del,#app.ro .rk,#app.ro .ra,#app.ro .sbtn{display:none!important}
+#app input.sk{appearance:none;-webkit-appearance:none;width:22px;height:22px;padding:0;border:2px solid #9a957f;border-radius:50%;background:#fff;display:inline-grid;place-content:center;vertical-align:middle}#app input.sk:checked{background:#1a7f37;border-color:#1a7f37}#app input.sk:checked::after{content:'✓';color:#fff;font-size:14px;font-weight:700;line-height:1}#app input.sk:focus-visible{outline:2px solid #2f6fed;outline-offset:2px}#app input.sk:disabled{cursor:default;opacity:.6}td.sc,th.sc{text-align:center;white-space:nowrap}tr.seen td{color:#8a8a8a;background:#f1f8f2}
 </style></head><body><main id="app"></main>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -47,9 +48,23 @@ async function shell(){
 // Cột `mode` (review = ôn tập, exam = kiểm tra) có thể chưa được thêm trong Supabase (xem them-cot-che-do.sql): kiểm tra 1 lần
 let MODEOK=null;
 async function hasMode(){if(MODEOK===null){try{MODEOK=!(await sb.from('attempts').select('mode').limit(1)).error}catch{MODEOK=false}}return MODEOK}
+// Cột `seen_at` (đã xem) – chạy them-cot-da-xem.sql để đồng bộ giữa các máy; chưa có thì lưu trên trình duyệt này
+let SEENDB=null;
+async function hasSeen(){
+  if(SEENDB!==null)return SEENDB;
+  const {error}=await sb.from('attempts').select('seen_at').limit(1);
+  if(!error)return SEENDB=true;
+  if(error.code==='42703')return SEENDB=false;   // chắc chắn là chưa có cột
+  throw error;   // lỗi mạng...: không đoán, lần sau kiểm tra lại
+}
+const SEENKEY='seenAttempts';
 const MLB=m=>m==='exam'?'📝 Kiểm tra':'📖 Ôn tập';
 async function vRes(){
   const MO=await hasMode();
+  let SD;try{SD=await hasSeen()}catch(e){$('#body').innerHTML='<div class="c bad">Lỗi: '+esc(e.message)+' — hãy bấm lại tab Kết quả.</div>';return}
+  const LS=new Set();if(!SD)try{JSON.parse(localStorage.getItem(SEENKEY)||'[]').forEach(x=>LS.add(String(x)))}catch{}
+  const isSeen=r=>SD?!!r.seen_at:LS.has(String(r.id));
+  const bySeen=r=>{const v=$('#fs').value;return !v||(v==='yes')===isSeen(r)};
   const nat=(a,b)=>String(a).localeCompare(String(b),'vi',{numeric:true});
   const norm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase();   // bỏ dấu để gõ "khang" vẫn ra "KHANG"
   const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -57,19 +72,21 @@ async function vRes(){
     <select id="fq"></select>
     <select id="fc"></select>
     ${MO?'<select id="fm" title="Lọc theo chế độ làm bài"><option value="">Mọi chế độ</option><option value="review">📖 Ôn tập</option><option value="exam">📝 Kiểm tra</option></select>':''}
+    <select id="fs" title="Lọc theo trạng thái đã xem"><option value="">Đã xem + chưa xem</option><option value="no">Chưa xem</option><option value="yes">Đã xem</option></select>
     <button id="rf" title="Tải lại kết quả mới nhất, giữ nguyên bộ lọc">🔄 Làm mới</button>
     <button id="ex" title="Xuất tất cả kết quả theo bộ lọc hiện tại, sắp xếp theo lớp">⬇ Xuất CSV</button>
     <button class="g" id="rpr">🖨 In</button>
     <button class="g" id="sop">▾ Mở tất cả</button> <button class="g" id="scol">▸ Thu gọn tất cả</button>
     <button id="clr" class="g" title="Bỏ bộ lọc, xem tất cả các ngày trong khoảng cho phép">✕ Xóa lọc</button>
+    <button class="sbtn" id="mks" disabled>✓ Đánh dấu đã xem</button> <button class="g sbtn" id="mku" disabled>Bỏ đã xem</button>
     <button id="del" class="dg" disabled>🗑 Xóa đã chọn (<span id="dn">0</span>)</button> <span id="rm" class="bad"></span></div>
     <div class="rsum" id="wk"></div>
-    <div class="rsum"><span id="rsm"></span> <span id="sts"></span></div></div>
+    <div class="rsum"><span id="rsm"></span> <span id="sts"></span></div>${SD?'':'<div class="rsum noprint">ℹ️ Dấu “đã xem” đang chỉ lưu trên trình duyệt này.</div>'}</div>
     <div id="rout"></div>`;
   {const pad=n=>String(n).padStart(2,'0'),w=weekStart();
     if(w)$('#rd').min=ymd(w);$('#rd').max=ymd(new Date());
     $('#wk').textContent=w?'📅 Chỉ hiển thị kết quả '+KEEP_DAYS+' ngày gần nhất (từ '+pad(w.getDate())+'/'+pad(w.getMonth()+1)+'/'+w.getFullYear()+').':''}
-  const H=['Thời gian','Trường','Lớp','Mã HS','Học sinh','Bài',...(MO?['Chế độ']:[]),'Điểm'],COLS='id,created_at,quiz_id,class_id,student_id,student_name,score,total,'+(MO?'mode,':'')+'classes(school,name)';
+  const H=['Thời gian','Trường','Lớp','Mã HS','Học sinh','Bài',...(MO?['Chế độ']:[]),'Điểm','Đã xem'],COLS='id,created_at,quiz_id,class_id,student_id,student_name,score,total,'+(MO?'mode,':'')+(SD?'seen_at,':'')+'classes(school,name)';
   let RAW=[],G=[],QT={},seq=0;const sel=new Set(),OPEN=new Set(),SQS={};
   // danh sách bài + lớp cho ô lọc (tải lại khi bấm Làm mới để thấy lớp/bài mới)
   const fillF=async()=>{
@@ -84,7 +101,7 @@ async function vRes(){
     for(let f=0;;f+=1000){const {data,error}=await sb.from('students').select('id,code').order('id').range(f,f+999);if(error||!data)break;data.forEach(x=>CODE[x.id]=x.code||'');if(data.length<1000)break}
     return CODE};
   const code=r=>(CODE&&CODE[r.student_id])||'';
-  const toRow=r=>[new Date(r.created_at).toLocaleString('vi-VN'),r.classes?.school||'',r.classes?.name||'',code(r),r.student_name,r.quiz_id,...(MO?[MLB(r.mode)]:[]),r.score+'/'+r.total];
+  const toRow=r=>[new Date(r.created_at).toLocaleString('vi-VN'),r.classes?.school||'',r.classes?.name||'',code(r),r.student_name,r.quiz_id,...(MO?[MLB(r.mode)]:[]),r.score+'/'+r.total,isSeen(r)?'x':''];
   // câu truy vấn đã áp dụng bộ lọc (dùng cho cả hiển thị lẫn xuất CSV)
   const mk=()=>{
     let q=sb.from('attempts').select(COLS);
@@ -98,7 +115,7 @@ async function vRes(){
   const fetchAll=async()=>{const all=[];for(let f=0;;f+=1000){const {data,error}=await mk().range(f,f+999);if(error)return {error};all.push(...(data||[]));if(!data||data.length<1000)break}return {all}};
   const byClass=(a,b)=>nat(a.classes?.school||'',b.classes?.school||'')||nat(a.classes?.name||'',b.classes?.name||'');
   const upd=()=>{
-    $('#dn').textContent=sel.size;$('#del').disabled=!sel.size;
+    $('#dn').textContent=sel.size;$('#del').disabled=$('#mks').disabled=$('#mku').disabled=!sel.size;
     document.querySelectorAll('#rout .rk').forEach(c=>{c.checked=sel.has(c.value);c.closest('tr').classList.toggle('sel',c.checked)});
     document.querySelectorAll('#rout details.rp').forEach(d=>{const a=d.querySelector('.ra'),ks=[...d.querySelectorAll('tr.rr .rk')],n=ks.filter(k=>sel.has(k.value)).length;
       a.checked=ks.length>0&&n===ks.length;a.indeterminate=n>0&&n<ks.length});
@@ -110,15 +127,16 @@ async function vRes(){
   const fill=d=>{
     const x=G.find(k=>String(k.id)===d.dataset.k);if(!x)return;
     const qv=norm((SQS[x.id]||'').trim());
-    const F=qv?x.R.filter(r=>(r._s??=norm(r.student_name+' '+code(r))).includes(qv)):x.R;
+    const sv=$('#fs').value;
+    const F=x.R.filter(r=>bySeen(r)&&(!qv||(r._s??=norm(r.student_name+' '+code(r))).includes(qv)));
     const n=Math.max(1,Math.ceil(F.length/PS));let pg=Math.min(PG[x.id]||0,n-1);PG[x.id]=pg;
     const list=PRINTING?F:F.slice(pg*PS,pg*PS+PS);
-    d.querySelector('tbody').innerHTML=list.map(r=>`<tr class="rr"><td><input type="checkbox" class="rk" value="${r.id}"><td>${esc(new Date(r.created_at).toLocaleString('vi-VN'))}<td>${esc(code(r))}<td>${esc(r.student_name)}<td>${esc(QT[r.quiz_id]||r.quiz_id)}${MO?'<td>'+esc(MLB(r.mode)):''}<td>${esc(r.score+'/'+r.total)}</tr>`).join('')||`<tr><td colspan="${MO?7:6}" style="color:#888">${qv?'Không tìm thấy học sinh nào khớp.':'Không có kết quả.'}</tr>`;
+    d.querySelector('tbody').innerHTML=list.map(r=>`<tr class="rr${isSeen(r)?' seen':''}"><td class="sc"><input type="checkbox" class="sk" value="${r.id}" title="Đã xem" aria-label="Đã xem"${isSeen(r)?' checked':''}${RO?' disabled':''}><td><input type="checkbox" class="rk" value="${r.id}"><td>${esc(new Date(r.created_at).toLocaleString('vi-VN'))}<td>${esc(code(r))}<td>${esc(r.student_name)}<td>${esc(QT[r.quiz_id]||r.quiz_id)}${MO?'<td>'+esc(MLB(r.mode)):''}<td>${esc(r.score+'/'+r.total)}</tr>`).join('')||`<tr><td colspan="${MO?8:7}" style="color:#888">${qv?'Không tìm thấy học sinh nào khớp.':sv==='no'?'Đã xem hết ✓':'Không có kết quả.'}</tr>`;
     const from=F.length?pg*PS+1:0,to=Math.min(F.length,(pg+1)*PS);
     d.querySelector('.pgr').innerHTML=`<span class="pi">${F.length?`Hiển thị ${from}–${to} / ${F.length} lượt`:'Không có kết quả'}</span>`+(n>1?`<button class="g" data-p="${pg-1}"${pg?'':' disabled'}>‹ Trước</button>`+
       pgList(pg,n).map(i=>i==='…'?'<span class="pi">…</span>':`<button class="${i===pg?'cur':'g'}" data-p="${i}">${i+1}</button>`).join('')+
       `<button class="g" data-p="${pg+1}"${pg<n-1?'':' disabled'}>Sau ›</button>`:'');
-    d.querySelector('.rs').textContent=(qv?F.length+'/':'')+x.R.length+' lượt làm · '+x.S.size+' học sinh';
+    d.querySelector('.rs').textContent=(qv||sv?F.length+'/':'')+x.R.length+' lượt làm · '+x.S.size+' học sinh · '+x.R.filter(r=>!isSeen(r)).length+' chưa xem';
   };
   const draw=()=>{
     const g=new Map();
@@ -128,7 +146,7 @@ async function vRes(){
     if(!G.length){$('#rout').innerHTML='<div class="c">Không có kết quả.</div>';upd();return}
     $('#rout').innerHTML=G.map(x=>`<details class="c rp" data-k="${esc(x.id)}"${OPEN.has(x.id)||G.length===1?' open':''}><summary class="rhd"><span><b style="font-size:18px">${esc((x.school?x.school+' - ':'')+x.name)}</b></span><span class="rs"></span></summary>
       <div class="noprint" style="margin:4px 0 8px"><input class="cq" type="search" placeholder="🔍 Tìm học sinh trong lớp này (tên hoặc mã)" size="34" autocomplete="off" value="${esc(SQS[x.id]||'')}"></div>
-      <div style="overflow-x:auto"><table><thead><tr><th style="width:32px"><input type="checkbox" class="ra" title="Chọn tất cả (trang này của lớp)"><th>Thời gian<th>Mã HS<th>Học sinh<th>Bài${MO?'<th>Chế độ':''}<th>Điểm</tr></thead><tbody></tbody></table></div>
+      <div style="overflow-x:auto"><table><thead><tr><th class="sc" style="width:56px">Đã xem<th style="width:32px"><input type="checkbox" class="ra" title="Chọn tất cả (trang này của lớp)"><th>Thời gian<th>Mã HS<th>Học sinh<th>Bài${MO?'<th>Chế độ':''}<th>Điểm</tr></thead><tbody></tbody></table></div>
       <div class="pgr noprint"></div></details>`).join('');
     document.querySelectorAll('#rout details.rp').forEach(fill);upd();
   };
@@ -142,6 +160,30 @@ async function vRes(){
     RAW=res.all;sel.clear();draw();
     $('#sts').textContent='· Cập nhật lúc '+new Date().toLocaleTimeString('vi-VN');
   };
+  // đánh dấu / bỏ đánh dấu đã xem
+  const mark=async(ids,on)=>{
+    if(RO||!ids.length)return;
+    $('#rm').className='bad';$('#rm').textContent='';
+    let done=[],err='';
+    if(SD){
+      const at=on?new Date().toISOString():null;
+      for(let i=0;i<ids.length&&!err;i+=100){
+        const {data,error}=await sb.from('attempts').update({seen_at:at}).in('id',ids.slice(i,i+100)).select('id');
+        if(error)err='Lỗi: '+error.message;else done.push(...(data||[]).map(x=>String(x.id)));
+      }
+      const ok=new Set(done);RAW.forEach(r=>{if(ok.has(String(r.id)))r.seen_at=at});
+      if(!err&&done.length<ids.length)err='Chỉ lưu được '+done.length+'/'+ids.length+' (kiểm tra quyền UPDATE trong Supabase)';
+    }else{
+      ids.forEach(id=>on?LS.add(id):LS.delete(id));
+      try{localStorage.setItem(SEENKEY,JSON.stringify([...LS]))}catch{err='Trình duyệt không cho lưu, dấu đã xem sẽ mất khi tải lại trang.'}
+    }
+    $('#rm').textContent=err;
+    // dòng bị bộ lọc ẩn đi thì bỏ chọn, tránh xóa nhầm dòng không nhìn thấy
+    RAW.forEach(r=>{if(!bySeen(r))sel.delete(String(r.id))});
+    document.querySelectorAll('#rout details.rp').forEach(fill);upd();
+  };
+  $('#mks').onclick=()=>mark([...sel],true);$('#mku').onclick=()=>mark([...sel],false);
+  $('#fs').onchange=()=>{sel.clear();Object.keys(PG).forEach(k=>delete PG[k]);document.querySelectorAll('#rout details.rp').forEach(fill);upd()};
   // chọn / mở / đóng
   $('#rout').addEventListener('click',e=>{
     const sm=e.target.closest('summary');
@@ -150,6 +192,8 @@ async function vRes(){
     if(pb){if(!pb.disabled){const d=pb.closest('details');PG[d.dataset.k]=+pb.dataset.p;fill(d);upd()}return}
     if(e.target.classList.contains('ra')){const d=e.target.closest('details');
       d.querySelectorAll('.rk').forEach(k=>e.target.checked?sel.add(k.value):sel.delete(k.value));return upd()}
+    if(e.target.classList.contains('sk'))return void mark([e.target.value],e.target.checked);
+    if(e.target.closest('td.sc'))return;   // bấm lệch ô tick thì không chọn dòng
     const tr=e.target.closest('tr.rr');if(!tr)return;
     const c=tr.querySelector('.rk');
     if(e.target!==c)c.checked=!c.checked;
@@ -180,7 +224,7 @@ async function vRes(){
     await getCodes();const res=await fetchAll();
     btn.disabled=false;btn.textContent=old;
     if(res.error)return alert('Không xuất được: '+res.error.message);
-    dl('ket-qua.csv',[H,...res.all.map((r,i)=>[r,i]).sort((a,b)=>byClass(a[0],b[0])||a[1]-b[1]).map(x=>toRow(x[0]))]);
+    dl('ket-qua.csv',[H,...res.all.filter(bySeen).map((r,i)=>[r,i]).sort((a,b)=>byClass(a[0],b[0])||a[1]-b[1]).map(x=>toRow(x[0]))]);
   };
   const arrows=()=>{const v=$('#rd').value,w=weekStart();$('#dp').disabled=!!v&&!!w&&v<=ymd(w);$('#dn2').disabled=!v||v>=ymd(new Date())};
   const setDay=v=>{const a=weekStart()?ymd(weekStart()):'',b=ymd(new Date());if(v&&a&&v<a)v=a;if(v&&v>b)v=b;$('#rd').value=v||'';arrows();load()};
@@ -189,7 +233,7 @@ async function vRes(){
   $('#dp').onclick=()=>shift(-1);$('#dn2').onclick=()=>shift(1);
   $('#tdy').onclick=()=>setDay(ymd(new Date()));
   $('#fq').onchange=$('#fc').onchange=()=>load();if(MO)$('#fm').onchange=()=>load();
-  $('#clr').onclick=()=>{$('#fq').value=$('#fc').value='';if(MO)$('#fm').value='';setDay('')};
+  $('#clr').onclick=()=>{$('#fq').value=$('#fc').value=$('#fs').value='';if(MO)$('#fm').value='';setDay('')};
   $('#rpr').onclick=()=>window.print();
   // 🔄 Làm mới: tải lại danh sách lớp/bài, mã học sinh và kết quả; giữ nguyên bộ lọc, lớp đang mở
   $('#rf').onclick=async()=>{CODE=null;$('#rf').disabled=true;await fillF();load()};
