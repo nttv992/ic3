@@ -20,10 +20,16 @@ window.SITE_DATA = {
                   "title": "Chủ đề  Sáng tạo nội dung",
                   "lessons": [
                     {
-                      "nums": "17 đến 21",
-                      "name": "Thực hành word",
+                      "nums": "Bài 17 đến Bài 21",
+                      "name": "Thực hành Microsoft Word",
                       "lessonUrl": "",
                       "reviewUrl": "https://snowt.tuyethn3136.workers.dev/products/msoffice/word/word-simulator?bai=1"
+                    },
+                    {
+                      "nums": "Bài 22 đến Bài 27",
+                      "name": "Thực hành Microsoft Powerpoint",
+                      "lessonUrl": "",
+                      "reviewUrl": "https://snowt.tuyethn3136.workers.dev/products/msoffice/powerpoint/powerpoint-simulator?bai=1"
                     }
                   ]
                 },
