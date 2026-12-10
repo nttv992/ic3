@@ -195,7 +195,7 @@ window.SITE_DATA = {
                   ]
                 },
                 {
-                  "title": "BÀI TEST",
+                  "title": "MIN TEST 1",
                   "lessons": [
                     {
                       "nums": "1",
@@ -220,10 +220,33 @@ window.SITE_DATA = {
                       "name": "Test 4",
                       "lessonUrl": "",
                       "reviewUrl": "quiz.html?q=splv3_t4"
+                    }
+                  ]
+                },
+                {
+                  "title": "MIN TEST 1",
+                  "lessons": [
+                    {
+                      "nums": "1",
+                      "name": "Test 1",
+                      "lessonUrl": "",
+                      "reviewUrl": "https://wit.id.vn/20262027/TiH/Spark3_Class5/BaiOnSo1/"
                     },
                     {
-                      "nums": "5",
-                      "name": "Bài random",
+                      "nums": "2",
+                      "name": "Test 2",
+                      "lessonUrl": "",
+                      "reviewUrl": "https://wit.id.vn/20262027/TiH/Spark3_Class5/BaiOnSo2/"
+                    },
+                    {
+                      "nums": "3",
+                      "name": "Test 3",
+                      "lessonUrl": "",
+                      "reviewUrl": "https://wit.id.vn/20262027/TiH/Spark3_Class5/BaiOnSo3/"
+                    },
+                    {
+                      "nums": "4",
+                      "name": "Test 4",
                       "lessonUrl": "",
                       "reviewUrl": "https://wit.id.vn/20262027/TiH/Spark3_Class5/BaiOnSo4/"
                     }
