@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ôn luyện</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../index.css?v=3">
+<style>
+/* Riêng cho trang Ôn luyện – dùng lại biến màu của index.css */
+.topbar .wrap{justify-content:space-between}
+.navlink{display:inline-flex;align-items:center;gap:8px;padding:8px 18px;border-radius:999px;background:var(--primary-soft);color:var(--blue)!important;font-weight:700;font-size:16px!important}
+.navlink:hover{background:var(--primary);color:#fff!important}
+.brand{font-weight:700;font-size:17px;display:flex;align-items:center;gap:8px;color:var(--ink)}
+
+/* Thẻ chủ đề (trắng) */
+.topics{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:20px}
+.tcard{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:190px;padding:24px 16px;text-align:center;text-decoration:none;background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);transition:transform .2s,box-shadow .2s}
+.tcard:hover{transform:translateY(-6px);box-shadow:var(--shadow-up)}
+.tcard:active{transform:translateY(-2px)}
+.tcard .tico{display:grid;place-items:center;width:68px;height:68px;border-radius:20px;background:var(--primary-soft);font-size:34px;margin-bottom:8px;transition:transform .25s}
+.tcard:hover .tico{transform:rotate(-8deg) scale(1.08)}
+.tcard b{font-size:20px;font-weight:800;line-height:1.2}
+.tcard span{color:var(--muted);font-weight:500;font-size:15px}
+
+/* Thẻ Test (màu, phẳng – cùng phong cách thẻ level ở trang chủ) */
+.tests{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px}
+.test{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:180px;padding:26px 16px;text-decoration:none;color:#fff;background:linear-gradient(135deg,#6aa9ff,#3a74e0);border-radius:var(--radius);box-shadow:var(--shadow);transition:transform .2s,box-shadow .2s}
+.test.pink{background:linear-gradient(135deg,#ff86bd,#e0468a)}
+.test.orange{background:linear-gradient(135deg,#ffa24d,#e8741a)}
+.test.yellow{background:linear-gradient(135deg,#ffcf4d,#f0a30a)}
+.test.red{background:linear-gradient(135deg,#ff7b6b,#e0483a)}
+.test.green{background:linear-gradient(135deg,#4cd38a,#1fa862)}
+.test.blue{background:linear-gradient(135deg,#6aa9ff,#3a74e0)}
+.test.purple{background:linear-gradient(135deg,#a98aff,#7a4fe0)}
+.test.teal{background:linear-gradient(135deg,#3fd6d0,#1aa39e)}
+.test::before,.test::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.22);pointer-events:none}
+.test::before{width:120px;height:120px;left:-36px;top:-42px}
+.test::after{width:84px;height:84px;right:-24px;bottom:-30px}
+.test:hover{transform:translateY(-6px);box-shadow:var(--shadow-up)}
+.test:active{transform:translateY(-2px)}
+.test .tico{position:relative;z-index:1;display:grid;place-items:center;width:72px;height:72px;border-radius:50%;background:#fff;font-size:36px;line-height:1;box-shadow:0 10px 24px rgba(27,35,64,.15);transition:transform .25s}
+.test:hover .tico{transform:rotate(-8deg) scale(1.08)}
+.test b{position:relative;z-index:1;font-size:21px;font-weight:800;line-height:1.2;text-shadow:0 1px 6px rgba(0,0,0,.18)}
+
+.foot{text-align:center;color:var(--muted);font-size:14.5px;font-weight:500;padding:20px 0 8px;line-height:1.7}
+
+@media(max-width:700px){
+  .topics{grid-template-columns:repeat(2,1fr);gap:14px}
+  .tcard{min-height:160px;padding:18px 10px}
+  .tests{grid-template-columns:repeat(2,1fr);gap:14px}
+  .test{min-height:170px}
+  .brand{font-size:15px}
+}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="wrap">
+  <a class="navlink" href="../index.html">🏠 Trang chủ</a>
+  <span class="brand" id="brand"></span>
+</div></div>
+<main class="wrap" id="app"><div class="empty">Đang tải…</div></main>
+
+<script>
+/* ====== DỮ LIỆU – chỉnh tại đây (url có thể là quiz.html?..., flashcard.html?... hoặc https://...) ====== */
+const DATA={
+  brandIcon:'🎈', brandText:'Vui cùng Tin học',
+  banner:{icon:'🌳', title:'SPARK Level 3', color:'blue', backUrl:'../index.html', docUrl:''}, // docUrl: dán link https://... để hiện nút Tài liệu
+  topicSection:{icon:'📚', title:'Ôn theo chủ đề', items:[
+    {name:'Chủ đề 1', sub:'Cơ bản về công nghệ',  url:'../quiz.html?q=splv3_cd1'},
+    {name:'Chủ đề 2', sub:'Công dân số',          url:'../quiz.html?q=splv3_cd2'},
+    {name:'Chủ đề 3', sub:'Quản lý thông tin',    url:'../quiz.html?q=splv3_cd3'},
+    {name:'Chủ đề 4', sub:'Sáng tạo nội dung',    url:'../quiz.html?q=splv3_cd4'},
+    {name:'Chủ đề 5', sub:'Giao tiếp kỹ thuật số',url:'../quiz.html?q=splv3_cd5'},
+    {name:'Chủ đề 6', sub:'Cộng tác',             url:'../quiz.html?q=splv3_cd6'},
+    {name:'Chủ đề 7', sub:'An toàn và bảo mật',   url:'../quiz.html?q=splv3_cd7'}
+  ]},
+  tests:[
+    {icon:'📋', title:'Minitest 1', items:[
+      {name:'Test 1', color:'pink',   url:'../quiz.html?q=splv3_t1'},
+      {name:'Test 2', color:'orange', url:'../quiz.html?q=splv3_t2'},
+      {name:'Test 3', color:'purple', url:'../quiz.html?q=splv3_t3'},
+      {name:'Test 4', color:'green',  url:'../quiz.html?q=splv3_t4'}
+    ]},
+    {icon:'⏱️', title:'Minitest 2', items:[
+      {name:'Test 1',     color:'purple', url:'https://wit.id.vn/20262027/TiH/Spark3_Class5/BaiOnSo1/'},
+      {name:'Test 2',     color:'blue',   url:'https://wit.id.vn/20262027/TiH/Spark3_Class5/BaiOnSo2/'},
+      {name:'Test 3',     color:'teal',   url:'https://wit.id.vn/20262027/TiH/Spark3_Class5/BaiOnSo3/'},
+      {name:'Ngẫu nhiên', color:'pink',   url:'https://wit.id.vn/20262027/TiH/Spark3_Class5/BaiOnSo4/'}
+    ]}
+  ],
+  footer:['Được tạo với sự hỗ trợ của AI']
+};
+
+/* ====== Hiển thị ====== */
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>/^(https?:\/\/|(\.\.\/)?quiz\.html\?|(\.\.\/)?flashcard\.html\?)/i.test(u||'')?u:'';
+const href=u=>{u=safeUrl(u);return u?` href="${esc(u)}"${/^https?:/i.test(u)?' target="_blank" rel="noopener noreferrer"':''}`:''};
+const head=(ico,t)=>`<div class="sec-head"><h2><span class="sico">${esc(ico)}</span>${esc(t)}</h2></div>`;
+
+function render(){
+  document.getElementById('brand').innerHTML=`<span>${esc(DATA.brandIcon)}</span>${esc(DATA.brandText)}`;
+  const T=DATA.topicSection;
+  const B=DATA.banner||{}, doc=safeUrl(B.docUrl);
+  let h=`<div class="navrow"><a class="back" href="${esc(B.backUrl||'../index.html')}">← Quay lại</a>`
+    +(doc?`<a class="back" href="${esc(doc)}" target="_blank" rel="noopener noreferrer">📄 Tài liệu</a>`:'')
+    +`</div><div class="banner ${esc(B.color||'blue')}"><div class="bmain"><div class="ico">${esc(B.icon||'📝')}</div><h1>${esc(B.title)}</h1></div></div>`;
+  h+=`<section class="prog">${head(T.icon,T.title)}<div class="topics">`
+    +T.items.map(x=>`<a class="tcard"${href(x.url)}><div class="tico">📝</div><b>${esc(x.name)}</b><span>${esc(x.sub)}</span></a>`).join('')
+    +`</div></section>`;
+  DATA.tests.forEach(s=>{
+    h+=`<section class="prog">${head(s.icon,s.title)}<div class="tests">`
+      +s.items.map(x=>`<a class="test ${esc(x.color)}"${href(x.url)}><div class="tico">${esc(s.icon)}</div><b>${esc(x.name)}</b></a>`).join('')
+      +`</div></section>`;
+  });
+  h+=`<footer class="foot">${DATA.footer.map(esc).join('<br>')}</footer>`;
+  document.getElementById('app').innerHTML=h;
+  document.title='Ôn luyện – '+DATA.brandText;
+}
+render();
+</script>
+</body>
+</html>
