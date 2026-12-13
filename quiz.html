@@ -36,14 +36,14 @@ const loadStu=async id=>{try{const r=await sb.rpc('list_students_v2',{p_class:St
 let PRE=null; // danh sách học sinh của lớp đã nhớ, tải sẵn song song với bài + danh sách lớp
 // Tên + biểu tượng trang (lấy từ data.js, giống trang chủ)
 {const D=window.SITE_DATA||{};$('#siteIcon').textContent=D.siteIcon||'';$('#siteTitle').textContent=D.siteTitle||'Trang chủ'}
-// Nút Quay lại: về đúng trang danh sách bài của level (index.html truyền &b=nhóm/chương trình/level)
+// Nút Quay lại: về đúng trang danh sách bài của level (index.html truyền &b=nhóm/chương trình/level); bài splv3_* thì về trang Ôn luyện
 $('#backLink').addEventListener('click',e=>{
   if(onPick||!window.showPick)return;           // ở màn chọn tên: về trang danh sách bài như cũ
   e.preventDefault();
   if(Q&&fin===false&&!REVM){dlg('Em muốn thoát bài đang làm? Kết quả sẽ không được lưu.',true).then(y=>{if(y)window.showPick()});return}
   window.showPick();                            // đang làm bài / xem kết quả: về màn chọn trường, lớp, tên
 });
-{const b=(new URLSearchParams(location.search).get('b')||'').replace(/[^\d\/]/g,'');$('#backLink').href='index.html#/'+b}
+{const b=(new URLSearchParams(location.search).get('b')||'').replace(/[^\d\/]/g,'');const P=new URLSearchParams(location.search),toOL=P.get('r')==='ol'||/^splv3_/i.test(qid||'');$('#backLink').href=toOL?'splv3/onluyen.html':'index.html#/'+b;window.BACK_URL=$('#backLink').getAttribute('href')}
 const shuf=a=>{a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
 // Xáo trộn thứ tự câu hỏi + đáp án (chỉ số đáp án đúng được đổi theo)
 function prep(qs){return shuf(qs.map(q=>{
@@ -162,7 +162,7 @@ function begin(){if(fxStop)fxStop();REC=null;Q=prep(quiz.questions);i=0;right=0;
   let l0={};try{l0=JSON.parse(localStorage.getItem('sel')||'{}')}catch{}
   if(l0.cls)PRE={id:l0.cls,p:Promise.resolve(loadStu(l0.cls)).catch(()=>({data:null}))};
   const [{data},{data:cl}]=await Promise.all([sb.from('quizzes').select('*').eq('id',qid||'').maybeSingle(),sb.rpc('list_classes')]);
-  if(!data){app.innerHTML='<div class="card"><h1>Ôi, không tìm thấy bài ôn 😢</h1><p>Em hãy kiểm tra lại đường link hoặc nhờ thầy cô gửi lại nhé.</p><a class="go alt" href="index.html">← Về trang chủ</a></div>';return}
+  if(!data){app.innerHTML='<div class="card"><h1>Ôi, không tìm thấy bài ôn 😢</h1><p>Em hãy kiểm tra lại đường link hoặc nhờ thầy cô gửi lại nhé.</p><a class="go alt" href="'+(window.BACK_URL||'index.html')+'">← Quay lại</a></div>';return}
   quiz=data;document.title=quiz.title||'Làm bài';$('#qname').innerHTML='<span>'+esc(quiz.title||'')+'</span>';$('#qname').hidden=!quiz.title;
   CL=cl||[];
   async function showPick(){
