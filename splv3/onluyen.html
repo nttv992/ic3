@@ -97,7 +97,7 @@ const DATA={
 /* ====== Hiển thị ====== */
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl=u=>/^(https?:\/\/|(\.\.\/)?quiz\.html\?|(\.\.\/)?flashcard\.html\?)/i.test(u||'')?u:'';
-const href=u=>{u=safeUrl(u);return u?` href="${esc(u)}"${/^https?:/i.test(u)?' target="_blank" rel="noopener noreferrer"':''}`:''};
+const href=u=>{u=safeUrl(u);if(/quiz\.html\?/i.test(u)&&!/[?&]r=/.test(u))u+='&r=ol';return u?` href="${esc(u)}"${/^https?:/i.test(u)?' target="_blank" rel="noopener noreferrer"':''}`:''};
 const head=(ico,t)=>`<div class="sec-head"><h2><span class="sico">${esc(ico)}</span>${esc(t)}</h2></div>`;
 
 function render(){
