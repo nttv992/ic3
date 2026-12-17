@@ -78,6 +78,17 @@ window.SITE_DATA = {
                       "reviewUrl": "quiz.html?q=splv1_hk1_02"
                     }
                   ]
+                },
+                {
+                  "title": "K12: ĐÁP ÁN CÁC CÂU GHÉP ĐÔI",
+                  "lessons": [
+                    {
+                      "nums": "*",
+                      "name": "K12 Câu ghép nối",
+                      "lessonUrl": "https://nttv992.github.io/ic3/splv2/splv1_k12.html",
+                      "reviewUrl": ""
+                    }
+                  ]
                 }
               ]
             },
