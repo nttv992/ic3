@@ -85,7 +85,7 @@ window.SITE_DATA = {
                     {
                       "nums": "*",
                       "name": "K12 Câu ghép nối",
-                      "lessonUrl": "https://nttv992.github.io/ic3/splv2/splv1_k12.html",
+                      "lessonUrl": "https://nttv992.github.io/ic3/splv1/splv1_k12.html",
                       "reviewUrl": ""
                     }
                   ]
