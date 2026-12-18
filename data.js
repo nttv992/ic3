@@ -63,23 +63,6 @@ window.SITE_DATA = {
                   ]
                 },
                 {
-                  "title": "Ôn tập HK1",
-                  "lessons": [
-                    {
-                      "nums": "1",
-                      "name": "Đề 1",
-                      "lessonUrl": "",
-                      "reviewUrl": "quiz.html?q=splv1_hk1_01"
-                    },
-                    {
-                      "nums": "2",
-                      "name": "Đề 2",
-                      "lessonUrl": "",
-                      "reviewUrl": "quiz.html?q=splv1_hk1_02"
-                    }
-                  ]
-                },
-                {
                   "title": "K12: ĐÁP ÁN CÁC CÂU GHÉP ĐÔI",
                   "lessons": [
                     {
@@ -118,23 +101,6 @@ window.SITE_DATA = {
                       "name": "Cộng tác",
                       "lessonUrl": "https://nttv992.github.io/ic3/splv2/splv2_2829.html",
                       "reviewUrl": ""
-                    }
-                  ]
-                },
-                {
-                  "title": "Ôn tập HK1",
-                  "lessons": [
-                    {
-                      "nums": "1",
-                      "name": "Đề 1",
-                      "lessonUrl": "",
-                      "reviewUrl": "quiz.html?q=splv2_hk1_01"
-                    },
-                    {
-                      "nums": "2",
-                      "name": "Đề 2",
-                      "lessonUrl": "",
-                      "reviewUrl": "quiz.html?q=splv2_hk1_02"
                     }
                   ]
                 },
