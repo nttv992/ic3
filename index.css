@@ -42,7 +42,7 @@ main.wrap{padding:28px 20px 48px}
 .prog{margin-bottom:40px}
 
 /* ---------- Màu theo level ---------- */
-.level,.banner,.rcard,.lrows{--c:#6aa9ff;--cd:#1f5fb8;--ct:#e3efff}
+.level,.banner,.rcard,.lrows,.topic{--c:#6aa9ff;--cd:#1f5fb8;--ct:#e3efff}
 .yellow{--c:#ffcf4d;--cd:#946200;--ct:#fff3d1}
 .orange{--c:#ffa24d;--cd:#a85200;--ct:#ffe8d2}
 .red{--c:#ff7b6b;--cd:#b3281a;--ct:#ffe3df}
@@ -90,11 +90,35 @@ main.wrap{padding:28px 20px 48px}
 .lb{display:inline-flex;align-items:center;justify-content:center;font-weight:600;font-size:15px;color:var(--ink);text-decoration:none;border:0;border-radius:999px;padding:9px 22px;transition:transform .15s,background .15s,box-shadow .15s}
 a.lb:hover{transform:translateY(-2px)}
 a.lb:active{transform:scale(.97)}
-.lb.les{background:#fff3d1;color:#7a5200}
-a.lb.les:hover{background:#ffe9aa}
+.lb.les{background:#fff;color:var(--cd);box-shadow:inset 0 0 0 2px var(--c)}
+a.lb.les:hover{background:var(--ct)}
 .lb.rev{background:var(--primary);color:#fff;box-shadow:0 6px 14px rgba(79,107,255,.3)}
 a.lb.rev:hover{box-shadow:0 10px 20px rgba(79,107,255,.4)}
 span.lb.off{background:var(--surface);color:#a2aac2;box-shadow:none;cursor:default}
+
+
+/* ---------- Trang danh sách bài: làm đẹp ---------- */
+.banner{position:relative;overflow:hidden}
+.banner::before,.banner::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.3);pointer-events:none}
+.banner::before{width:190px;height:190px;right:-50px;top:-80px}
+.banner::after{width:120px;height:120px;right:130px;bottom:-70px;background:rgba(255,255,255,.22)}
+.banner .bmain{position:relative;z-index:1}
+.banner .btx{min-width:0}
+.banner .bsub{display:inline-block;margin:8px 0 0;font-weight:700;font-size:14.5px;color:var(--cd);background:rgba(255,255,255,.75);border-radius:999px;padding:3px 14px}
+.topic h2{display:flex;align-items:center;gap:12px;margin:0 0 14px}
+.topic h2 .tbar{flex:none;width:6px;height:26px;border-radius:6px;background:linear-gradient(180deg,var(--c),var(--cd))}
+.topic h2 .tt{min-width:0}
+.topic h2 small{flex:none;font-size:13px;font-weight:700;color:var(--cd);background:var(--ct);border-radius:999px;padding:2px 12px}
+.lrow{position:relative;overflow:hidden;animation:rin .4s ease both;animation-delay:calc(var(--i,0)*45ms)}
+.lrow::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c)}
+.lnum{flex:none;margin-left:4px;min-width:68px;height:44px;display:grid;place-items:center;padding:0 16px;border-radius:999px;white-space:nowrap;font-size:15.5px;background:var(--ct);color:var(--cd)}
+.lnum:empty{display:none}
+.lb.rev{background:var(--cd);box-shadow:0 6px 14px rgba(27,35,64,.2)}
+a.lb.rev:hover{filter:brightness(1.12);box-shadow:0 10px 20px rgba(27,35,64,.25)}
+.lb.les::before{content:"📖";margin-right:7px}
+.lb.rev::after{content:"→";margin-left:8px;transition:transform .15s}
+a.lb.rev:hover::after{transform:translateX(3px)}
+@keyframes rin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 
 /* ---------- Thanh tra cứu ---------- */
 .lookup{position:relative;display:flex;align-items:center;gap:16px;width:100%;margin:0 0 40px;padding:14px 16px 14px 14px;text-decoration:none;background:#fff;border-radius:999px;box-shadow:var(--shadow);overflow:hidden;transition:transform .2s,box-shadow .2s}
@@ -132,6 +156,12 @@ a.k12[href]:hover{transform:translateY(-6px);box-shadow:0 22px 44px rgba(91,108,
 .empty{padding:44px 20px;text-align:center;color:var(--muted);font-weight:600;background:#fff;border-radius:var(--radius);box-shadow:var(--shadow-sm)}
 
 /* ---------- Responsive ---------- */
+
+/* Thẻ level có nhiều nút (Bài học / K12 / Ôn luyện) */
+.level.multi .cbtns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.cbtn{display:inline-flex;align-items:center;justify-content:center;font-weight:600;font-size:15px;text-decoration:none;background:var(--primary-soft);color:var(--blue);border-radius:999px;padding:9px 18px;transition:transform .15s,background .15s,color .15s}
+.cbtn:hover{background:var(--primary);color:#fff;transform:translateY(-2px)}
+.cbtn:active{transform:scale(.97)}
 @media(max-width:700px){
   body{font-size:15.5px}
   .wrap{padding:0 14px}
@@ -162,3 +192,14 @@ a.k12[href]:hover{transform:translateY(-6px);box-shadow:0 22px 44px rgba(91,108,
   .tab{flex:1;padding:8px 12px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+@media(max-width:700px){.level.multi .cbtns{justify-content:flex-start;gap:6px}.cbtn{padding:7px 14px;font-size:14px}}
+
+@media(max-width:700px){
+  .banner::before{width:130px;height:130px;right:-40px;top:-60px}
+  .banner::after{display:none}
+  .banner .bmain{gap:14px}
+  .lnum{height:38px;min-width:40px;padding:0 14px;font-size:14.5px;margin-left:2px}
+  .lname{flex:1 1 0;min-width:120px}
+  .topic h2{gap:10px}
+}

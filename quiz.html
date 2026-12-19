@@ -36,14 +36,14 @@ const loadStu=async id=>{try{const r=await sb.rpc('list_students_v2',{p_class:St
 let PRE=null; // danh sách học sinh của lớp đã nhớ, tải sẵn song song với bài + danh sách lớp
 // Tên + biểu tượng trang (lấy từ data.js, giống trang chủ)
 {const D=window.SITE_DATA||{};$('#siteIcon').textContent=D.siteIcon||'';$('#siteTitle').textContent=D.siteTitle||'Trang chủ'}
-// Nút Quay lại: về đúng trang danh sách bài của level (index.html truyền &b=nhóm/chương trình/level); bài splv3_* thì về trang Ôn luyện
+// Nút Quay lại: về đúng trang danh sách bài của level (index.html truyền &b=nhóm/chương trình/level); bài ôn luyện splv1/2/3 thì về trang Ôn luyện của đúng level (splvN/onluyen.html)
 $('#backLink').addEventListener('click',e=>{
   if(onPick||!window.showPick)return;           // ở màn chọn tên: về trang danh sách bài như cũ
   e.preventDefault();
   if(Q&&fin===false&&!REVM){dlg('Em muốn thoát bài đang làm? Kết quả sẽ không được lưu.',true).then(y=>{if(y)window.showPick()});return}
   window.showPick();                            // đang làm bài / xem kết quả: về màn chọn trường, lớp, tên
 });
-{const b=(new URLSearchParams(location.search).get('b')||'').replace(/[^\d\/]/g,'');const P=new URLSearchParams(location.search),toOL=P.get('r')==='ol'||/^splv3_/i.test(qid||'');$('#backLink').href=toOL?'splv3/onluyen.html':'index.html#/'+b;window.BACK_URL=$('#backLink').getAttribute('href')}
+{const b=(new URLSearchParams(location.search).get('b')||'').replace(/[^\d\/]/g,'');const P=new URLSearchParams(location.search),lv=((qid||'').match(/^splv([123])_/i)||[])[1],toOL=!!lv&&(P.get('r')==='ol'||/^splv[123]_(cd|t)\d+$/i.test(qid||''));$('#backLink').href=toOL?'splv'+lv+'/onluyen.html':'index.html#/'+b;window.BACK_URL=$('#backLink').getAttribute('href')}
 const shuf=a=>{a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
 // Xáo trộn thứ tự câu hỏi + đáp án (chỉ số đáp án đúng được đổi theo)
 function prep(qs){return shuf(qs.map(q=>{
