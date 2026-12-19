@@ -15,6 +15,11 @@ window.SITE_DATA = {
               "color": "green",
               "reviewTitle": "IC3 SPARK GS6 - Level 1",
               "docUrl": "",
+              "cardButtons": [
+                { "label": "Bài học", "url": "#/0/0/0" },
+                { "label": "K12", "url": "splv1/splv1_k12.html" },
+                { "label": "Ôn luyện", "url": "splv1/onluyen.html" }
+              ],
               "topics": [
                 {
                   "title": "Chủ đề  Sáng tạo nội dung",
@@ -81,6 +86,11 @@ window.SITE_DATA = {
               "color": "teal",
               "reviewTitle": "SPARK Level 2",
               "docUrl": "",
+              "cardButtons": [
+                { "label": "Bài học", "url": "#/0/0/1" },
+                { "label": "K12", "url": "splv2/splv2_k12.html" },
+                { "label": "Ôn luyện", "url": "splv2/onluyen.html" }
+              ],
               "topics": [
                 {
                   "title": "Chủ đề: Giao tiếp kỹ thuật số",

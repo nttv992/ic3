@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="index.css?v=6">
+<link rel="stylesheet" href="index.css?v=7">
 <style>
 .foot{text-align:center;color:var(--muted);font-size:14.5px;font-weight:500;padding:20px 0 8px;line-height:1.7}
 </style>
@@ -103,7 +103,7 @@ function renderReview(gi,pi,li){
   const nLs=topics.reduce((a,t)=>a+((t.lessons||[]).length),0);
   const rows=t=>(t.lessons||[]).map((s,n)=>`<div class="lrow" style="--i:${n}"><span class="lnum">${esc(s.nums)}</span><span class="lname">${esc(s.name)}</span><div class="lbtns">${btn(s.lessonUrl,'les','Bài học')}${btn(s.reviewUrl,'rev','Ôn tập',gi+'/'+pi+'/'+li)}</div></div>`).join('')||'<div class="empty">Chưa có bài nào.</div>';
   document.getElementById('app').innerHTML=`<div class="navrow"><a class="back" href="#/">← Quay lại</a>${doc?`<a class="back" href="${esc(doc)}" target="_blank" rel="noopener">📄 Tài liệu</a>`:''}${extraLinks(l).map(x=>`<a class="back" href="${esc(safeUrl(x.url))}"${/^https?:/i.test(x.url)?' target="_blank" rel="noopener"':''}>${esc(x.icon||'')} ${esc(x.label||'Mở')}</a>`).join('')}</div>
-    <div class="banner ${col}"><div class="bmain"><div class="ico">${esc(l.icon||'📝')}</div><div class="btx"><h1>${esc(l.reviewTitle||l.name)}</h1>${nLs?`<p class="bsub">${topics.length>1?topics.length+' chủ đề · ':''}${nLs} bài</p>`:''}</div></div></div>`
+    <div class="hero-ol ${col}"><span class="dots"></span><div class="hico">${esc(l.icon||'📝')}</div><div class="htxt"><span class="hkick">Bài học</span><h1>${esc(l.reviewTitle||l.name)}</h1>${nLs?`<p>${topics.length>1?topics.length+' chủ đề · ':''}${nLs} bài – chọn một bài để bắt đầu nhé!</p>`:''}</div></div>`
   +(topics.length?topics.map(t=>`<section class="topic ${col}">${t.title?`<h2><span class="tbar"></span><span class="tt">${esc(t.title)}</span><small>${(t.lessons||[]).length} bài</small></h2>`:''}<div class="lrows ${col}">${rows(t)}</div></section>`).join(''):'<div class="empty">Chưa có bài nào.</div>');
 }
 
