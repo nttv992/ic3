@@ -16,9 +16,18 @@ window.SITE_DATA = {
               "reviewTitle": "IC3 SPARK GS6 - Level 1",
               "docUrl": "",
               "cardButtons": [
-                { "label": "Bài học", "url": "#/0/0/0" },
-                { "label": "K12", "url": "splv1/splv1_k12.html" },
-                { "label": "Ôn luyện", "url": "splv1/onluyen.html" }
+                {
+                  "label": "Bài học",
+                  "url": "#/0/0/0"
+                },
+                {
+                  "label": "K12",
+                  "url": "splv1/splv1_k12.html"
+                },
+                {
+                  "label": "Ôn luyện",
+                  "url": "splv1/onluyen.html"
+                }
               ],
               "topics": [
                 {
@@ -66,17 +75,6 @@ window.SITE_DATA = {
                       "reviewUrl": ""
                     }
                   ]
-                },
-                {
-                  "title": "K12: ĐÁP ÁN CÁC CÂU GHÉP ĐÔI",
-                  "lessons": [
-                    {
-                      "nums": "*",
-                      "name": "K12 Câu ghép nối",
-                      "lessonUrl": "https://nttv992.github.io/ic3/splv1/splv1_k12.html",
-                      "reviewUrl": ""
-                    }
-                  ]
                 }
               ]
             },
@@ -87,9 +85,18 @@ window.SITE_DATA = {
               "reviewTitle": "SPARK Level 2",
               "docUrl": "",
               "cardButtons": [
-                { "label": "Bài học", "url": "#/0/0/1" },
-                { "label": "K12", "url": "splv2/splv2_k12.html" },
-                { "label": "Ôn luyện", "url": "splv2/onluyen.html" }
+                {
+                  "label": "Bài học",
+                  "url": "#/0/0/1"
+                },
+                {
+                  "label": "K12",
+                  "url": "splv2/splv2_k12.html"
+                },
+                {
+                  "label": "Ôn luyện",
+                  "url": "splv2/onluyen.html"
+                }
               ],
               "topics": [
                 {
@@ -110,17 +117,6 @@ window.SITE_DATA = {
                       "nums": "28, 29",
                       "name": "Cộng tác",
                       "lessonUrl": "https://nttv992.github.io/ic3/splv2/splv2_2829.html",
-                      "reviewUrl": ""
-                    }
-                  ]
-                },
-                {
-                  "title": "K12: ĐÁP ÁN CÁC CÂU GHÉP ĐÔI",
-                  "lessons": [
-                    {
-                      "nums": "*",
-                      "name": "K12 Câu ghép nối",
-                      "lessonUrl": "https://nttv992.github.io/ic3/splv2/splv2_k12.html",
                       "reviewUrl": ""
                     }
                   ]
