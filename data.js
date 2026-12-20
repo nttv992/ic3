@@ -51,25 +51,25 @@ window.SITE_DATA = {
                   "title": "Chủ đề Công dân số",
                   "lessons": [
                     {
-                      "nums": "28",
+                      "nums": "Bài 28",
                       "name": "Công dân số",
                       "lessonUrl": "https://nttv992.github.io/ic3/splv1/splv1_28293031",
                       "reviewUrl": ""
                     },
                     {
-                      "nums": "29",
+                      "nums": "Bài 29",
                       "name": "Giao tiếp và ứng xử trên môi trường số",
                       "lessonUrl": "https://nttv992.github.io/ic3/splv1/splv1_28293031",
                       "reviewUrl": ""
                     },
                     {
-                      "nums": "30",
+                      "nums": "Bài 30",
                       "name": "Hành vi trực tuyến",
                       "lessonUrl": "https://nttv992.github.io/ic3/splv1/splv1_28293031",
                       "reviewUrl": ""
                     },
                     {
-                      "nums": "31",
+                      "nums": "Bài 31",
                       "name": "Danh tính kĩ thuật số",
                       "lessonUrl": "https://nttv992.github.io/ic3/splv1/splv1_28293031",
                       "reviewUrl": ""
@@ -117,6 +117,35 @@ window.SITE_DATA = {
                       "nums": "28, 29",
                       "name": "Cộng tác",
                       "lessonUrl": "https://nttv992.github.io/ic3/splv2/splv2_2829.html",
+                      "reviewUrl": ""
+                    }
+                  ]
+                },
+                {
+                  "title": "Chủ đề An toàn và bảo mật",
+                  "lessons": [
+                    {
+                      "nums": "Bài 30",
+                      "name": "Ánh sáng xanh và công thái học",
+                      "lessonUrl": "https://nttv992.github.io/ic3/splv2/splv2_30313233.html",
+                      "reviewUrl": ""
+                    },
+                    {
+                      "nums": "Bài 31",
+                      "name": "Ảnh hưởng của sử dụng thiết bị điện tử đến sức khỏe",
+                      "lessonUrl": "https://nttv992.github.io/ic3/splv2/splv2_30313233.html",
+                      "reviewUrl": ""
+                    },
+                    {
+                      "nums": "Bài 32",
+                      "name": "Các hành vi bắt nạt trực tuyến",
+                      "lessonUrl": "https://nttv992.github.io/ic3/splv2/splv2_30313233.html",
+                      "reviewUrl": ""
+                    },
+                    {
+                      "nums": "Bài 33",
+                      "name": "Các thiết bị thông minh",
+                      "lessonUrl": "https://nttv992.github.io/ic3/splv2/splv2_30313233.html",
                       "reviewUrl": ""
                     }
                   ]
