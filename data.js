@@ -75,6 +75,35 @@ window.SITE_DATA = {
                       "reviewUrl": ""
                     }
                   ]
+                },
+                {
+                  "title": "Chủ đề Giao tiếp kỹ thuật số",
+                  "lessons": [
+                    {
+                      "nums": "Bài 32",
+                      "name": "Truyền thông điện tử",
+                      "lessonUrl": "https://nttv992.github.io/ic3/splv1/splv1_32333435",
+                      "reviewUrl": ""
+                    },
+                    {
+                      "nums": "Bài 33",
+                      "name": "Địa chỉ và hộp thư điện tử",
+                      "lessonUrl": "https://nttv992.github.io/ic3/splv1/splv1_32333435",
+                      "reviewUrl": ""
+                    },
+                    {
+                      "nums": "Bài 34",
+                      "name": "Soạn, trả lời và gửi thư điện tử",
+                      "lessonUrl": "https://nttv992.github.io/ic3/splv1/splv1_32333435",
+                      "reviewUrl": ""
+                    },
+                    {
+                      "nums": "Bài 35",
+                      "name": "Các phương pháp truyền thông điện tử",
+                      "lessonUrl": "https://nttv992.github.io/ic3/splv1/splv1_32333435",
+                      "reviewUrl": ""
+                    }
+                  ]
                 }
               ]
             },
