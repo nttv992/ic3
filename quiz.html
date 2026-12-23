@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://ldemozqloryuzuxrlzho.supabase.co" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="quiz.css?v=22">
+<link rel="stylesheet" href="quiz.css?v=23">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 <script src="data.js"></script>
@@ -45,11 +45,14 @@ $('#backLink').addEventListener('click',e=>{
 });
 {const b=(new URLSearchParams(location.search).get('b')||'').replace(/[^\d\/]/g,'');const P=new URLSearchParams(location.search),lv=((qid||'').match(/^splv([123])_/i)||[])[1],toOL=!!lv&&(P.get('r')==='ol'||/^splv[123]_(cd|t)\d+$/i.test(qid||''));$('#backLink').href=toOL?'splv'+lv+'/onluyen.html':'index.html#/'+b;window.BACK_URL=$('#backLink').getAttribute('href')}
 const shuf=a=>{a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
+// Câu mà mọi đáp án đều là "Vị trí A/B/C…": xếp theo thứ tự chữ cái (khớp hình) và hiện dạng ô ngang
+const isPos=q=>(q.type==='single'||q.type==='multi')&&q.options.every(o=>{o=typeof o==='string'?{text:o}:o||{};return !o.img&&/^vị trí\s*\(?[a-z0-9]{1,2}\)?\.?$/i.test(String(o.text||'').normalize('NFC').trim())});
 // Xáo trộn thứ tự câu hỏi + đáp án (chỉ số đáp án đúng được đổi theo)
 function prep(qs){return shuf(qs.map(q=>{
   q=JSON.parse(JSON.stringify(q));
   if((q.type==='single'||q.type==='multi')&&Array.isArray(q.options)){
-    const idx=shuf(q.options.map((_,k)=>k));
+    const txt=k=>String(q.options[k].text||q.options[k]);
+    const ks=q.options.map((_,k)=>k),idx=isPos(q)?ks.sort((a,b)=>txt(a).localeCompare(txt(b),'vi',{numeric:true})):shuf(ks);
     q.options=idx.map(k=>q.options[k]);q.answer=q.answer.map(x=>idx.indexOf(x));
   }else if((q.type==='match'||q.type==='drag'||q.type==='connect'||q.type==='tf')&&Array.isArray(q.pairs))q.pairs=shuf(q.pairs);
   else if(q.type==='sort'&&Array.isArray(q.items))q.items=shuf(q.items);
@@ -220,7 +223,7 @@ function show(rv){
   if(q.type==='fill')b=`<div class="q fillq">${q.text.split('___').map(esc).join('<input autocomplete="off">')}</div>`;
   else{
     b=`<div class="q">${esc(q.text)}</div>`+(img(q.image)?`<img class="qimg" src="${img(q.image)}" alt="" title="Bấm để phóng to">`:'');
-    if(q.type==='single'||q.type==='multi')b+=(q.type==='multi'?`<p class="hint" id="mh">Chọn đúng ${q.answer.length} đáp án</p>`:'')+`<div class="opts${q.options.some(o=>img(O(o).img))?' imgs n'+Math.min(q.options.length,4):''}">${q.options.map((o,k)=>{o=O(o);const u=img(o.img);return `<button class="opt${u?' pic':''}" data-k="${k}"><span class="mkr${q.type==='multi'?' sq':''}"></span>${u?`<img src="${u}" alt="${esc(o.alt||'')}"><span class="zb" role="button" tabindex="0" aria-label="Phóng to ảnh" data-src="${u}">🔍</span>`:''}${o.text?`<span class="tx">${esc(o.text)}</span>`:''}<span class="rs"></span></button>`}).join('')}</div>`;
+    if(q.type==='single'||q.type==='multi')b+=(q.type==='multi'?`<p class="hint" id="mh">Chọn đúng ${q.answer.length} đáp án</p>`:'')+`<div class="opts${isPos(q)?' pos':''}${q.options.some(o=>img(O(o).img))?' imgs n'+Math.min(q.options.length,4):''}">${q.options.map((o,k)=>{o=O(o);const u=img(o.img);return `<button class="opt${u?' pic':''}" data-k="${k}"><span class="mkr${q.type==='multi'?' sq':''}"></span>${u?`<img src="${u}" alt="${esc(o.alt||'')}"><span class="zb" role="button" tabindex="0" aria-label="Phóng to ảnh" data-src="${u}">🔍</span>`:''}${o.text?`<span class="tx">${esc(o.text)}</span>`:''}<span class="rs"></span></button>`}).join('')}</div>`;
     else if(q.type==='sort')b+='<p class="hint">Bấm chọn 1 thẻ rồi bấm vào khung nhóm để xếp vào, hoặc kéo-thả thẻ vào khung. Bấm vào thẻ đã xếp để đưa nó trở lại.</p><div class="sx"></div>';
     else if(isConn(q))b+='<p class="hint">Bấm chọn 1 mục bên trái rồi bấm mục tương ứng bên phải để nối.</p><div class="cn"></div>';
     else if(q.type==='tf'){const c=tfc(q);
