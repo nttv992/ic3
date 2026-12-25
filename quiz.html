@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://ldemozqloryuzuxrlzho.supabase.co" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="quiz.css?v=23">
+<link rel="stylesheet" href="quiz.css?v=24">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 <script src="data.js"></script>
@@ -622,4 +622,93 @@ async function save(){
   },true);
 })();
 </script><script>document.addEventListener("contextmenu",e=>e.preventDefault());</script>
+<script>
+// ---------- Tuyết rơi + icon Noel (bấm vào bông tuyết thì vỡ) ----------
+(function(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return; // máy tắt hiệu ứng chuyển động thì không chạy
+  const ICONS=['🎄','🎁','🔔','⭐','🦌','⛄','🍬','🎅'];
+  const cv=document.createElement('canvas');cv.id='snow';cv.setAttribute('aria-hidden','true');document.body.appendChild(cv);
+  const cx=cv.getContext('2d'),rnd=(a,b)=>a+Math.random()*(b-a);
+  let W,H,F=[],S=[],last=performance.now();
+  // Vẽ sẵn 1 bông tuyết 6 cánh, sau đó chỉ việc dán lại nên chạy nhẹ
+  const drawFlake=(cols,glow)=>{
+    const c=document.createElement('canvas');c.width=c.height=96;const g=c.getContext('2d');
+    g.translate(48,48);g.lineCap='round';
+    if(glow){g.shadowColor='rgba(95,105,125,.8)';g.shadowBlur=5}   // bóng nhẹ để bông trắng vẫn thấy trên nền sáng
+    for(const [col,w] of cols){
+      g.strokeStyle=col;g.lineWidth=w;
+      for(let k=0;k<6;k++){
+        g.save();g.rotate(k*Math.PI/3);g.beginPath();
+        g.moveTo(0,0);g.lineTo(0,-42);
+        g.moveTo(-12,-36);g.lineTo(0,-26);g.lineTo(12,-36);
+        g.moveTo(-9,-22);g.lineTo(0,-14);g.lineTo(9,-22);
+        g.stroke();g.restore();
+      }
+    }
+    return c;
+  };
+  const flake=drawFlake([['#6f9be8',8],['#eef5ff',3]]);   // bông xanh
+  const white=drawFlake([['#ffffff',8]],true);               // bông trắng
+  // t: 'f' = bông tuyết 6 cánh, 'd' = hạt tuyết nhỏ, 'i' = icon Noel
+  const make=(t,anywhere)=>({t,w:true,   // tất cả bông tuyết màu trắng
+    x:rnd(0,W),y:anywhere?rnd(0,H):-30,
+    r:t==='i'?rnd(16,22):t==='f'?rnd(8,17):rnd(1.8,3.8),
+    v:t==='f'?rnd(25,55):t==='i'?rnd(25,45):rnd(30,70),
+    sway:rnd(8,30),ph:rnd(0,6.28),rot:rnd(0,6.28),vr:rnd(-.6,.6),a:rnd(.65,.95),dx:0,
+    ch:ICONS[Math.floor(Math.random()*ICONS.length)]});
+  function fit(){
+    const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
+    cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);
+  }
+  fit();addEventListener('resize',fit);
+  const small=W<700,add=(t,n)=>{for(let k=0;k<n;k++)F.push(make(t,true))};
+  add('f',small?16:32);   // bông tuyết 6 cánh
+  add('d',small?20:42);   // hạt tuyết nhỏ
+  add('i',small?5:10);    // icon Noel
+  // Vỡ: văng ra các mảnh nhỏ rồi mờ dần
+  function burst(x,y,r,w){
+    for(let k=0;k<14;k++){
+      const g=k*Math.PI*2/14+rnd(-.2,.2),s=rnd(50,170);
+      S.push({w,x,y,vx:Math.cos(g)*s,vy:Math.sin(g)*s,len:rnd(r*.3,r*.7),g,vr:rnd(-8,8),life:1});
+    }
+  }
+  // Canvas không chặn chuột, nên nghe cú bấm trên cả trang (nút phía dưới vẫn bấm được bình thường)
+  document.addEventListener('pointerdown',e=>{
+    if(e.target.closest&&e.target.closest('.dlg,.zov,.topbar'))return;
+    // chọn đúng 1 bông (to hay nhỏ) gần chỗ bấm nhất
+    let hit=-1,best=12;
+    F.forEach((f,k)=>{
+      if(f.t==='i')return;
+      const d=Math.hypot(e.clientX-f.dx,e.clientY-f.y)-f.r;
+      if(d<=best){best=d;hit=k}
+    });
+    if(hit<0)return;
+    const f=F[hit];burst(f.dx,f.y,Math.max(f.r,9),f.w);F[hit]=make(f.t,false);
+  },true);
+  function frame(now){
+    const dt=Math.min((now-last)/1000,.05);last=now;
+    cx.clearRect(0,0,W,H);
+    F.forEach((f,k)=>{
+      f.y+=f.v*dt;f.ph+=dt;f.rot+=f.vr*dt;
+      if(f.y>H+30||f.x>W+40)f=F[k]=make(f.t,false);
+      f.dx=f.x+Math.sin(f.ph)*f.sway;   // vị trí đang vẽ, dùng để biết bấm trúng
+      cx.save();cx.globalAlpha=f.a;cx.translate(f.dx,f.y);
+      if(f.t==='f'){cx.rotate(f.rot);cx.drawImage(f.w?white:flake,-f.r,-f.r,f.r*2,f.r*2)}
+      else if(f.t==='i'){cx.rotate(Math.sin(f.ph*.8)*.3);cx.font=f.r+'px sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillStyle='#000';cx.fillText(f.ch,0,0)}
+      else{cx.beginPath();cx.arc(0,0,f.r,0,6.29);cx.fillStyle=f.w?'#fff':'#e3eeff';if(f.w){cx.shadowColor='rgba(95,105,125,.8)';cx.shadowBlur=5}cx.fill();if(!f.w){cx.strokeStyle='#8fb1f0';cx.lineWidth=1;cx.stroke()}}
+      cx.restore();
+    });
+    S=S.filter(p=>{
+      p.life-=dt*1.6;if(p.life<=0)return false;
+      p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=220*dt;p.g+=p.vr*dt;
+      cx.globalAlpha=p.life;cx.strokeStyle=p.w?'#fff':'#6f9be8';cx.shadowColor=p.w?'rgba(95,105,125,.8)':'transparent';cx.shadowBlur=p.w?4:0;cx.lineWidth=2.5;cx.lineCap='round';
+      cx.beginPath();cx.moveTo(p.x,p.y);cx.lineTo(p.x+Math.cos(p.g)*p.len,p.y+Math.sin(p.g)*p.len);cx.stroke();
+      return true;
+    });
+    cx.globalAlpha=1;cx.shadowColor='transparent';cx.shadowBlur=0;
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
 </body></html>
