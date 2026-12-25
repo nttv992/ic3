@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../index.css?v=9">
+<link rel="stylesheet" href="../index.css?v=6">
 <style>
 /* Trang Ôn luyện – MỘT tông màu theo level (xanh lá / xanh ngọc / xanh dương), lấy từ trang chủ.
    Màu gắn bằng class lên <body> theo DATA.banner.color (green | teal | blue) – định nghĩa trong index.css */
@@ -161,36 +161,6 @@ function render(){
   document.title='Ôn luyện – '+DATA.brandText;
 }
 render();
-</script>
-<script>
-/* ====== Hiệu ứng Noel ====== */
-(()=>{
-  const s=document.createElement('div');s.className='snow';s.setAttribute('aria-hidden','true');
-  const r=(a,b)=>a+Math.random()*(b-a);
-  for(let n=0,N=innerWidth<700?22:45;n<N;n++){
-    const f=document.createElement('i');f.textContent='❄';
-    f.style.cssText=`left:${r(0,100)}%;font-size:${r(14,26)}px;opacity:${r(.8,1)};--dx:${r(-60,60)}px;animation-duration:${r(8,18)}s;animation-delay:-${r(0,18)}s`;
-    s.appendChild(f);
-  }
-  document.body.appendChild(s);
-  // Bấm trúng bông tuyết thì vỡ tan (không chặn nút bấm bên dưới)
-  s.addEventListener('animationiteration',e=>e.target.style.visibility='');
-  function burst(x,y){
-    for(let k=0;k<10;k++){
-      const p=document.createElement('span'),a=Math.PI*2*k/10,d=r(30,70);
-      p.className='shard';p.style.left=x+'px';p.style.top=y+'px';
-      document.body.appendChild(p);
-      p.animate([{transform:'none',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d+20}px) rotate(220deg) scale(.2)`,opacity:0}],{duration:r(450,750),easing:'ease-out'}).onfinish=()=>p.remove();
-    }
-  }
-  addEventListener('pointerdown',e=>{
-    for(const f of s.children){
-      if(f.style.visibility) continue;
-      const b=f.getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height/2;
-      if(b.width&&Math.hypot(e.clientX-x,e.clientY-y)<28){f.style.visibility='hidden';burst(x,y)}
-    }
-  });
-})();
 </script>
 </body>
 </html>
