@@ -26,7 +26,7 @@ window.SITE_DATA = {
                 },
                 {
                   "label": "Ôn luyện",
-                  "url": "splv1/onluyen.html"
+                  "url": "splv1_onluyen.html"
                 }
               ],
               "topics": [
@@ -53,25 +53,25 @@ window.SITE_DATA = {
                     {
                       "nums": "Bài 28",
                       "name": "Công dân số",
-                      "lessonUrl": "https://nttv992.github.io/ic3/splv1/splv1_28293031",
+                      "lessonUrl": "splv1/splv1_28293031.html?bai=28",
                       "reviewUrl": ""
                     },
                     {
                       "nums": "Bài 29",
                       "name": "Giao tiếp và ứng xử trên môi trường số",
-                      "lessonUrl": "https://nttv992.github.io/ic3/splv1/splv1_28293031",
+                      "lessonUrl": "splv1/splv1_28293031.html?bai=29",
                       "reviewUrl": ""
                     },
                     {
                       "nums": "Bài 30",
                       "name": "Hành vi trực tuyến",
-                      "lessonUrl": "https://nttv992.github.io/ic3/splv1/splv1_28293031",
+                      "lessonUrl": "splv1/splv1_28293031.html?bai=30",
                       "reviewUrl": ""
                     },
                     {
                       "nums": "Bài 31",
                       "name": "Danh tính kĩ thuật số",
-                      "lessonUrl": "https://nttv992.github.io/ic3/splv1/splv1_28293031",
+                      "lessonUrl": "splv1/splv1_28293031.html?bai=31",
                       "reviewUrl": ""
                     }
                   ]
@@ -82,25 +82,25 @@ window.SITE_DATA = {
                     {
                       "nums": "Bài 32",
                       "name": "Truyền thông điện tử",
-                      "lessonUrl": "https://nttv992.github.io/ic3/splv1/splv1_32333435",
+                      "lessonUrl": "splv1/splv1_32333435.html?bai=32",
                       "reviewUrl": ""
                     },
                     {
                       "nums": "Bài 33",
                       "name": "Địa chỉ và hộp thư điện tử",
-                      "lessonUrl": "https://nttv992.github.io/ic3/splv1/splv1_32333435",
+                      "lessonUrl": "splv1/splv1_32333435.html?bai=33",
                       "reviewUrl": ""
                     },
                     {
                       "nums": "Bài 34",
                       "name": "Soạn, trả lời và gửi thư điện tử",
-                      "lessonUrl": "https://nttv992.github.io/ic3/splv1/splv1_32333435",
+                      "lessonUrl": "splv1/splv1_32333435.html?bai=34",
                       "reviewUrl": ""
                     },
                     {
                       "nums": "Bài 35",
                       "name": "Các phương pháp truyền thông điện tử",
-                      "lessonUrl": "https://nttv992.github.io/ic3/splv1/splv1_32333435",
+                      "lessonUrl": "splv1/splv1_32333435.html?bai=35",
                       "reviewUrl": ""
                     }
                   ]
@@ -124,7 +124,7 @@ window.SITE_DATA = {
                 },
                 {
                   "label": "Ôn luyện",
-                  "url": "splv2/onluyen.html"
+                  "url": "splv2_onluyen.html"
                 }
               ],
               "topics": [
@@ -134,7 +134,7 @@ window.SITE_DATA = {
                     {
                       "nums": "25, 26, 27",
                       "name": "Giao tiếp kỹ thuật số",
-                      "lessonUrl": "https://nttv992.github.io/ic3/splv2/splv2_252627",
+                      "lessonUrl": "splv2/splv2_252627.html",
                       "reviewUrl": ""
                     }
                   ]
@@ -145,7 +145,7 @@ window.SITE_DATA = {
                     {
                       "nums": "28, 29",
                       "name": "Cộng tác",
-                      "lessonUrl": "https://nttv992.github.io/ic3/splv2/splv2_2829.html",
+                      "lessonUrl": "splv2/splv2_2829.html",
                       "reviewUrl": ""
                     }
                   ]
@@ -156,25 +156,25 @@ window.SITE_DATA = {
                     {
                       "nums": "Bài 30",
                       "name": "Ánh sáng xanh và công thái học",
-                      "lessonUrl": "https://nttv992.github.io/ic3/splv2/splv2_30313233.html",
+                      "lessonUrl": "splv2/splv2_30313233.html?bai=30",
                       "reviewUrl": ""
                     },
                     {
                       "nums": "Bài 31",
                       "name": "Ảnh hưởng của sử dụng thiết bị điện tử đến sức khỏe",
-                      "lessonUrl": "https://nttv992.github.io/ic3/splv2/splv2_30313233.html",
+                      "lessonUrl": "splv2/splv2_30313233.html?bai=31",
                       "reviewUrl": ""
                     },
                     {
                       "nums": "Bài 32",
                       "name": "Các hành vi bắt nạt trực tuyến",
-                      "lessonUrl": "https://nttv992.github.io/ic3/splv2/splv2_30313233.html",
+                      "lessonUrl": "splv2/splv2_30313233.html?bai=32",
                       "reviewUrl": ""
                     },
                     {
                       "nums": "Bài 33",
                       "name": "Các thiết bị thông minh",
-                      "lessonUrl": "https://nttv992.github.io/ic3/splv2/splv2_30313233.html",
+                      "lessonUrl": "splv2/splv2_30313233.html?bai=33",
                       "reviewUrl": ""
                     }
                   ]
@@ -309,6 +309,16 @@ window.SITE_DATA = {
                       "reviewUrl": "https://wit.id.vn/20262027/TiH/Spark3_Class5/BaiOnSo4/"
                     }
                   ]
+                }
+              ],
+              "cardButtons": [
+                {
+                  "label": "Bài học",
+                  "url": "#/0/0/2"
+                },
+                {
+                  "label": "Ôn luyện",
+                  "url": "splv3_onluyen.html"
                 }
               ]
             }

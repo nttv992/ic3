@@ -379,13 +379,79 @@ body.zlock{overflow:hidden}
 .dbtn .go{font-size:17px;padding:12px 30px}
 @media(max-width:480px){.dbtn .go{flex:1}}
 
-/* ---------- Giáng sinh: mũ Noel + tuyết rơi (muốn tắt: xoá khối này và đoạn script "Tuyết rơi" trong quiz.html) ---------- */
-#app .card{position:relative}
-#app .card::after{
-  content:"";position:absolute;top:-27px;right:-18px;width:76px;height:65px;pointer-events:none;z-index:2;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 86'%3E%3Cg transform='rotate(24 50 45)'%3E%3Cpath d='M16 62C20 30 40 12 62 14c18 2 28 18 26 38l-10-2c0-10-3-16-8-18 2 10 4 20 6 30z' fill='%23d92d3a'/%3E%3Cpath d='M31 45c7-13 18-20 31-21' fill='none' stroke='%23a91d2b' stroke-width='4' stroke-linecap='round'/%3E%3Crect x='9' y='58' width='73' height='16' rx='8' fill='%23fff'/%3E%3Ccircle cx='84' cy='54' r='10' fill='%23fff'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;
-  filter:drop-shadow(0 4px 6px rgba(27,35,64,.22));
+/* ---------- Tết (bản đơn giản): vàng mai, nâu, nền kem. Màu đỏ chỉ dành cho câu sai ---------- */
+:root{--primary:#8a5300;--primary2:#8a5300;--blue:#754600;--primary-soft:#ffefb8;--surface:#f8f4ec;--surface2:#f0e9dc;--bg:#fffaf0}
+.topbar{background:#ffd54a;box-shadow:0 3px 0 #e5a800}
+.brand{color:#4a2c00}
+#siteIcon{background:#fff6d5;box-shadow:none}
+.tfh,.qnt{color:#754600}
+.go:not(.alt):not(.sub):not(:disabled),.go:hover:not(.alt):not(.sub):not(:disabled),.tbtn.on,.qn.cur,.sit.sel,.back:hover{box-shadow:none}
+:focus-visible{outline-color:#8a5300}
+#tet{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:15}
+@media print{#tet{display:none}}
+
+/* ---------- Bảng 2 cột: chữ trên nút và tiêu đề cột không xuống hàng ---------- */
+.tbtn,.tfh span:not(:first-child){white-space:nowrap}
+.tfl{container-type:inline-size}
+.tfl.long .tfh{text-transform:none;letter-spacing:0}
+@media(min-width:701px){
+  /* cột tự rộng theo chữ, mọi dòng thẳng hàng với tiêu đề */
+  .tfl{grid-template-columns:minmax(0,1fr) minmax(132px,max-content) minmax(132px,max-content);column-gap:12px}
+  .tfh,.trow{grid-column:1/-1;grid-template-columns:subgrid}
 }
-#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:15}
-@media(max-width:700px){#app .card::after{width:58px;height:50px;top:-21px;right:-11px}}
-@media print{#snow{display:none}}
+/* khung hẹp mà chữ dài: đưa 2 nút xuống dưới câu */
+@container (max-width:760px){
+  .tfl.long .tfh{display:none}
+  .tfl.long .trow{grid-template-columns:1fr 1fr;gap:10px}
+  .tfl.long .trow .tx{grid-column:1/-1}
+}
+/* điện thoại: mỗi nút một hàng */
+@container (max-width:560px){
+  .tfl.long .trow{grid-template-columns:minmax(0,1fr)}
+}
+
+/* ---------- Kiểu hiện đại: phẳng, viền mảnh, thoáng ---------- */
+:root{--ink:#24201a;--muted:#706a60;--bg:#faf8f3;--line:#e9e4da;--radius:18px;--shadow:0 1px 2px rgba(36,32,26,.05),0 12px 32px rgba(36,32,26,.05)}
+body{background:var(--bg)}
+.topbar{background:rgba(255,253,247,.85);box-shadow:none;border-bottom:1px solid var(--line);border-top:4px solid #ffd54a}
+.brand{color:var(--ink)}
+#siteIcon{background:#ffefb8;border-radius:12px}
+.back{background:transparent;box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);padding:0 16px}
+.back .ar{width:auto;height:auto;background:none;box-shadow:none}
+.back:hover{background:var(--surface);color:var(--ink)}
+.back:hover .ar{color:var(--ink)}
+.who,.qname{background:var(--surface);border-radius:999px}
+.card,.qnav{border:1px solid var(--line);box-shadow:var(--shadow)}
+.hero{text-align:center;margin:20px 0 24px}
+.hero h1{letter-spacing:-1px}
+select.big{background-color:#fff;box-shadow:inset 0 0 0 1px var(--line);border-radius:12px}
+.go{border-radius:12px;box-shadow:none}
+.go:hover:not(:disabled){transform:none;filter:brightness(1.12);box-shadow:none}
+.go.big{width:100%}
+.startrow{justify-content:center}
+.mseg{gap:4px;padding:4px;background:var(--surface2);border-radius:14px}
+.mopt{flex-basis:140px;padding:10px 14px;font-size:15px;background:transparent;box-shadow:none;border-radius:11px}
+.mopt:hover{transform:none}
+.mopt.on{background:#fff;box-shadow:0 1px 4px rgba(36,32,26,.12)}
+.opt{background:#fff;box-shadow:inset 0 0 0 1px var(--line);border-radius:14px}
+.opt:hover:not(:disabled){background:var(--surface);transform:none}
+.opt.on{background:var(--primary-soft);box-shadow:inset 0 0 0 2px var(--primary)}
+.opt.right{background:var(--ok-soft);box-shadow:inset 0 0 0 2px var(--ok)}
+.opt.wrong{background:var(--no-soft);box-shadow:inset 0 0 0 2px var(--no)}
+.track{height:6px}
+.track i{background:#e5a800}
+.rsc{background:none;color:var(--ink)}
+
+/* ---------- Điểm nhấn: hoa mai, bước đánh số, nút vàng ---------- */
+body{background:linear-gradient(180deg,#fff3c9,#faf8f3 420px) no-repeat,#faf8f3}
+.hero h1 mark{background:linear-gradient(transparent 64%,#ffd54a 64%)}
+.pickcard{counter-reset:buoc;border-radius:24px;padding:28px}
+.shead::before{counter-increment:buoc;content:counter(buoc);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#ffefb8;color:#754600;font-weight:700;font-size:14px}
+.step.done .shead::before{content:"✓";background:var(--ok);color:#fff}
+.go:not(.alt):not(.sub):not(:disabled){background:#ffc928;color:#3d2600}
+.cnt,.rvtag{background:#ffefb8}
+.card{padding:30px 32px}
+.q{letter-spacing:-.2px}
+.opt{padding:17px 20px}
+@media(max-width:700px){.card,.pickcard{padding:20px 16px}}
+#tet{z-index:-1}

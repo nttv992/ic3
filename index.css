@@ -223,3 +223,47 @@ a.k12[href]:hover{transform:translateY(-6px);box-shadow:0 22px 44px rgba(91,108,
   .hero-ol::before{width:200px;height:200px;right:-70px;top:-100px}
   .hero-ol .dots{display:none}
 }
+
+/* ========== Tết hiện đại: vàng mai, nâu, nền kem (không dùng đỏ) ========== */
+:root{--ink:#24201a;--muted:#706a60;--surface:#f8f4ec;--surface2:#f0e9dc;--primary:#8a5300;--primary2:#8a5300;--primary-soft:#ffefb8;--blue:#754600;--line:#e9e4da;--radius:18px;--shadow:0 1px 2px rgba(36,32,26,.05),0 12px 32px rgba(36,32,26,.05);--shadow-up:0 14px 32px rgba(36,32,26,.11)}
+body{background:linear-gradient(180deg,#fff3c9,#faf8f3 420px) no-repeat,#faf8f3}
+:focus-visible{outline-color:#8a5300}
+.red{--c:#ffb067;--cd:#8f4a00;--ct:#ffead6}
+.topbar{background:rgba(255,253,247,.85);box-shadow:none;border-bottom:1px solid var(--line)}
+#siteIcon{background:#ffefb8;box-shadow:none;border-radius:12px}
+.hero{flex-direction:column;text-align:center;margin-top:8px}
+.hero h1 mark{background:linear-gradient(transparent 64%,#ffd54a 64%)}
+.level,.lrow,.lookup,.guide,.empty{border:1px solid var(--line);box-shadow:var(--shadow)}
+.tab[aria-pressed="true"]{background:#ffc928;color:#3d2600;box-shadow:none}
+.go,.cbtn{border-radius:12px}
+.level:hover .go,.lookup:hover .go,.cbtn:hover{background:#ffc928;color:#3d2600}
+.lk-ico{box-shadow:none}
+.lb{border-radius:12px}
+.lb.rev,a.lb.rev:hover{background:#ffc928;color:#3d2600;box-shadow:none}
+.k12{background:#ffd54a;color:#3d2600;box-shadow:var(--shadow)}
+a.k12[href]:hover{box-shadow:var(--shadow-up)}
+.guide li::before{background:#ffefb8;color:#754600}
+.hero-ol{color:var(--ink);background:var(--ct);box-shadow:none;border:1px solid var(--line);border-radius:24px}
+.hero-ol h1{text-shadow:none}
+.hero-ol .hico{box-shadow:var(--shadow)}
+#tet{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
+@media print{#tet{display:none}}
+
+/* ---------- Hài hòa màu: một tông ấm vàng mai, mơ, đào ---------- */
+.levels .level:nth-child(3n+1){--c:#ffe28a;--ct:#fff6d6}
+.levels .level:nth-child(3n+2){--c:#ffd0a1;--ct:#ffefdf}
+.levels .level:nth-child(3n){--c:#ffcbd8;--ct:#ffeef2}
+.level .top{background:linear-gradient(180deg,var(--c),var(--ct));padding:22px 16px}
+.level .top::before,.level .top::after{display:none}
+.level .ico,.k12 .ico{box-shadow:0 4px 12px rgba(117,70,0,.12)}
+.topic,.lrows,.hero-ol{--c:#ffc928;--cd:#754600;--ct:#fff0c2}
+.cbtn,.go{background:#fff6d6}
+.lookup::before{display:none}
+.lk-ico{background:#ffefb8}
+.k12{background:linear-gradient(180deg,#fff0b8,#fffaf0);border:1px solid var(--line)}
+.k12 .go{background:#ffc928;color:#3d2600}
+
+/* ---------- Màu riêng từng level: 1 vàng, 2 cam (teal), 3 hồng (blue) ---------- */
+.hero-ol.teal,.topic.teal,.lrows.teal{--c:#ffb267;--ct:#ffe6cc;--cd:#8f4500}
+.hero-ol.blue,.topic.blue,.lrows.blue{--c:#ffa9c6;--ct:#ffe3ec;--cd:#94305a}
+.lrows .lb.rev,.lrows a.lb.rev:hover{background:var(--c);color:#2b1a00}

@@ -7,8 +7,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="index.css?v=7">
+<link rel="stylesheet" href="index.css?v=12">
 <style>
+/* bấm vào đâu trên thẻ level cũng mở Bài học, trừ các nút */
+.level.multi{position:relative;cursor:pointer}
+.cardlink{color:inherit;text-decoration:none}
 .foot{text-align:center;color:var(--muted);font-size:14.5px;font-weight:500;padding:20px 0 8px;line-height:1.7}
 </style>
 </head>
@@ -18,7 +21,7 @@
 <footer class="wrap foot" id="foot"></footer>
 <script>
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const safeUrl=u=>/^(https?:\/\/|quiz\.html\?|flashcard\.html\?|splv\d+\/[\w.-]+\.html)/i.test(u||'')?u:'';
+const safeUrl=u=>{u=String(u||'').replace(/^(\.\/)?splv(\d+)\/onluyen\.html/i,'splv$2_onluyen.html');return /^(https?:\/\/|quiz\.html\?|flashcard\.html\?|splv\d+_onluyen\.html|splv\d+\/[\w.-]+\.html)/i.test(u)?u:''};
 const md=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
 let D,cur=0;
 
@@ -40,7 +43,7 @@ function render(){
       const bs=cardBtns(l);
       if(bs.length) return `<div class="level multi ${esc(l.color)}">
         <div class="top"><div class="ico">${esc(l.icon)}</div></div>
-        <div class="body"><h3>${esc(l.name)}</h3><div class="cbtns">${bs.map(x=>`<a class="cbtn" href="${esc(x.href)}"${x.ext?' target="_blank" rel="noopener noreferrer"':''}>${esc(x.label)}</a>`).join('')}</div></div></div>`;
+        <div class="body"><h3><a class="cardlink" href="#/${cur}/${i}/${li}">${esc(l.name)}</a></h3><div class="cbtns">${bs.map(x=>`<a class="cbtn" href="${esc(x.href)}"${x.ext?' target="_blank" rel="noopener noreferrer"':''}>${esc(x.label)}</a>`).join('')}</div></div></div>`;
       const c=cardOf(l,`#/${cur}/${i}/${li}`);
       return `<a class="level ${esc(l.color)}" href="${esc(c.href)}"${c.ext?' target="_blank" rel="noopener noreferrer"':''}>
         <div class="top"><div class="ico">${esc(l.icon)}</div></div>
@@ -80,6 +83,7 @@ function render(){
     else{const r=document.createRange();r.selectNodeContents(document.getElementById('pwText'));const se=getSelection();se.removeAllRanges();se.addRange(r);try{document.execCommand('copy')}catch(e){}done()}
   };
 
+  document.querySelectorAll('.level.multi').forEach(c=>c.onclick=e=>{if(!e.target.closest('a'))location.hash=c.querySelector('.cardlink').hash});
   document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{cur=+b.dataset.g;render()});
 }
 
@@ -93,7 +97,7 @@ const cardBtns=l=>(l.cardButtons||[]).map(x=>{const u=String((x&&x.url)||'');con
 // Thẻ level: mặc định mở trang danh sách bài; nếu có l.cardUrl (hoặc là Level 3) thì mở thẳng link đó với nhãn l.cardLabel
 const cardOf=(l,href)=>{
   let url=safeUrl(l.cardUrl), label=l.cardLabel;
-  if(!url&&/level\s*3\b/i.test((l.name||'')+' '+(l.reviewTitle||''))){url='splv3/onluyen.html';label=label||'Ôn luyện'}
+  if(!url&&/level\s*3\b/i.test((l.name||'')+' '+(l.reviewTitle||''))){url='splv3_onluyen.html';label=label||'Ôn luyện'}
   return url?{href:url,label:label||'Bấm để mở',ext:/^https?:/i.test(url)}:{href,label:'Bấm để mở',ext:false};
 };
 function renderReview(gi,pi,li){
@@ -126,5 +130,67 @@ sc.onload=()=>{D=window.SITE_DATA;route()};
 sc.onerror=()=>document.getElementById('app').innerHTML='<div class="empty">Không tải được dữ liệu (data.js).</div>';
 document.body.appendChild(sc);
 </script>
+<script>
+// ---------- Hoa mai, hoa đào rơi (bấm vào bông hoa thì cánh bung ra) ----------
+(function(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const ICONS=['🧧','🏮','🧨','🍊','🐐'];
+  const cv=document.createElement('canvas');cv.id='tet';cv.setAttribute('aria-hidden','true');document.body.appendChild(cv);
+  const cx=cv.getContext('2d'),rnd=(a,b)=>a+Math.random()*(b-a);
+  let W,H,F=[],S=[],last=performance.now();
+  const petal=(g,col,edge)=>{g.beginPath();g.moveTo(0,0);g.bezierCurveTo(-30,-14,-20,-46,0,-36);g.bezierCurveTo(20,-46,30,-14,0,0);g.fillStyle=col;g.fill();g.strokeStyle=edge;g.lineWidth=2;g.stroke()};
+  // vẽ sẵn 1 bông 5 cánh rồi chỉ việc dán lại nên chạy nhẹ
+  const flower=(col,edge,mid)=>{
+    const c=document.createElement('canvas');c.width=c.height=96;const g=c.getContext('2d');g.translate(48,48);
+    for(let k=0;k<5;k++){petal(g,col,edge);g.rotate(Math.PI*2/5)}
+    g.fillStyle=mid;g.beginPath();g.arc(0,0,8,0,6.29);g.fill();
+    return c;
+  };
+  const KIND=[{img:flower('#ffd21f','#e59a00','#c2410c'),col:'#ffd21f',edge:'#e59a00'},   // hoa mai
+              {img:flower('#ff9ebb','#e35d86','#be185d'),col:'#ff9ebb',edge:'#e35d86'}];  // hoa đào
+  // t: 'f' = bông hoa, 'd' = cánh hoa rời, 'i' = icon Tết
+  const make=(t,anywhere)=>({t,k:KIND[Math.random()<.5?0:1],
+    x:rnd(0,W),y:anywhere?rnd(0,H):-30,
+    r:t==='i'?rnd(16,22):t==='f'?rnd(9,13):rnd(8,11),
+    v:rnd(25,55),sway:rnd(10,35),ph:rnd(0,6.28),rot:rnd(0,6.28),vr:rnd(-.7,.7),a:rnd(.7,.95),dx:0,
+    ch:ICONS[Math.floor(Math.random()*ICONS.length)]});
+  function fit(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)}
+  fit();addEventListener('resize',fit);
+  const small=W<700,add=(t,n)=>{for(let k=0;k<n;k++)F.push(make(t,true))};
+  add('f',small?6:12);add('d',small?8:16);
+  const drawPetal=(k,size)=>{cx.save();cx.scale(size/40,size/40);cx.translate(0,20);petal(cx,k.col,k.edge);cx.restore()};
+  document.addEventListener('pointerdown',e=>{
+    if(e.target.closest&&e.target.closest('a,button,.topbar,.level,.lrow,.lookup,.k12,.guide,.empty,.hero-ol'))return;
+    let hit=-1,best=12;
+    F.forEach((f,n)=>{if(f.t==='i')return;const d=Math.hypot(e.clientX-f.dx,e.clientY-f.y)-f.r;if(d<=best){best=d;hit=n}});
+    if(hit<0)return;
+    const f=F[hit];
+    for(let n=0;n<10;n++){const g=n*Math.PI/5+rnd(-.2,.2),s=rnd(50,160);S.push({k:f.k,x:f.dx,y:f.y,vx:Math.cos(g)*s,vy:Math.sin(g)*s,g,vr:rnd(-8,8),life:1})}
+    F[hit]=make(f.t,false);
+  },true);
+  function frame(now){
+    const dt=Math.min((now-last)/1000,.05);last=now;
+    cx.clearRect(0,0,W,H);
+    F.forEach((f,n)=>{
+      f.y+=f.v*dt;f.ph+=dt;f.rot+=f.vr*dt;
+      if(f.y>H+30)f=F[n]=make(f.t,false);
+      f.dx=f.x+Math.sin(f.ph)*f.sway;
+      cx.save();cx.globalAlpha=f.a;cx.translate(f.dx,f.y);
+      if(f.t==='i'){cx.rotate(Math.sin(f.ph*.8)*.3);cx.font=f.r+'px sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillStyle='#000';cx.fillText(f.ch,0,0)}
+      else{cx.rotate(f.rot);if(f.t==='f')cx.drawImage(f.k.img,-f.r,-f.r,f.r*2,f.r*2);else drawPetal(f.k,f.r)}
+      cx.restore();
+    });
+    S=S.filter(p=>{
+      p.life-=dt*1.4;if(p.life<=0)return false;
+      p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=220*dt;p.g+=p.vr*dt;
+      cx.save();cx.globalAlpha=p.life;cx.translate(p.x,p.y);cx.rotate(p.g);drawPetal(p.k,10);cx.restore();
+      return true;
+    });
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+<script src="nav.js"></script>
 </body>
 </html>
