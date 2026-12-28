@@ -180,13 +180,13 @@ window.SITE_DATA = {
                     {
                       "nums": "Bài 34",
                       "name": "Phân loại nội dung số",
-                      "lessonUrl": "splv2/splv2_34.html?bai=34",
+                      "lessonUrl": "splv2/splv2_3435.html?bai=34",
                       "reviewUrl": ""
                     },
                     {
                       "nums": "Bài 35",
                       "name": "Thông tin cá nhân trực tuyến",
-                      "lessonUrl": "splv2/splv2_35.html?bai=35",
+                      "lessonUrl": "splv2/splv2_3435.html?bai=35",
                       "reviewUrl": ""
                     }
                   ]
