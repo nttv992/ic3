@@ -28,6 +28,8 @@ const KEEP_DAYS=0;   // 0 = không giới hạn (hiện toàn bộ). Muốn gi�
 const weekStart=()=>{if(!KEEP_DAYS)return null;const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(KEEP_DAYS-1));return d};
 const dl=(name,rows)=>{const t='\ufeff'+rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download=name;a.click()};
 
+const dlj=(name,obj)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+
 sb.auth.getSession().then(({data})=>data.session?shell():login());
 function login(){
   app.innerHTML=`<div class="c"><h2>Đăng nhập giáo viên</h2><input id="em" placeholder="Email"><br><input id="pw" type="password" placeholder="Mật khẩu"><br><button id="li">Đăng nhập</button><p id="m" class="bad"></p></div>`;
@@ -75,6 +77,7 @@ async function vRes(){
     <select id="fs" title="Lọc theo trạng thái đã xem"><option value="">Đã xem + chưa xem</option><option value="no">Chưa xem</option><option value="yes">Đã xem</option></select>
     <button id="rf" title="Tải lại kết quả mới nhất, giữ nguyên bộ lọc">🔄 Làm mới</button>
     <button id="ex" title="Xuất tất cả kết quả theo bộ lọc hiện tại, sắp xếp theo lớp">⬇ Xuất CSV</button>
+    <button id="exj" title="Tải kết quả theo bộ lọc hiện tại dạng JSON">⬇ Tải JSON</button>
     <button class="g" id="rpr">🖨 In</button>
     <button class="g" id="sop">▾ Mở tất cả</button> <button class="g" id="scol">▸ Thu gọn tất cả</button>
     <button id="clr" class="g" title="Bỏ bộ lọc, xem tất cả các ngày trong khoảng cho phép">✕ Xóa lọc</button>
@@ -219,13 +222,16 @@ async function vRes(){
     if(n===list.length){$('#rm').className='good';$('#rm').textContent='Đã xóa '+n+' kết quả ✓';setTimeout(()=>{$('#rm').textContent='';$('#rm').className='bad'},3000)}
   };
   // xuất CSV: lấy TOÀN BỘ kết quả theo bộ lọc, sắp xếp theo lớp (giống cách hiển thị)
-  $('#ex').onclick=async()=>{
-    const btn=$('#ex'),old=btn.textContent;btn.disabled=true;btn.textContent='Đang xuất…';
+  const xuat=async(id,json)=>{
+    const btn=$(id),old=btn.textContent;btn.disabled=true;btn.textContent='Đang xuất…';
     await getCodes();const res=await fetchAll();
     btn.disabled=false;btn.textContent=old;
     if(res.error)return alert('Không xuất được: '+res.error.message);
-    dl('ket-qua.csv',[H,...res.all.filter(bySeen).map((r,i)=>[r,i]).sort((a,b)=>byClass(a[0],b[0])||a[1]-b[1]).map(x=>toRow(x[0]))]);
+    const rows=res.all.filter(bySeen).map((r,i)=>[r,i]).sort((a,b)=>byClass(a[0],b[0])||a[1]-b[1]).map(x=>toRow(x[0]));
+    if(json)dlj('ket-qua.json',rows.map(r=>Object.fromEntries(H.map((h,i)=>[h,r[i]]))));
+    else dl('ket-qua.csv',[H,...rows]);
   };
+  $('#ex').onclick=()=>xuat('#ex',false);$('#exj').onclick=()=>xuat('#exj',true);
   const arrows=()=>{const v=$('#rd').value,w=weekStart();$('#dp').disabled=!!v&&!!w&&v<=ymd(w);$('#dn2').disabled=!v||v>=ymd(new Date())};
   const setDay=v=>{const a=weekStart()?ymd(weekStart()):'',b=ymd(new Date());if(v&&a&&v<a)v=a;if(v&&v>b)v=b;$('#rd').value=v||'';arrows();load()};
   const shift=n=>{const x=new Date(($('#rd').value||ymd(new Date()))+'T00:00:00');x.setDate(x.getDate()+n);setDay(ymd(x))};
@@ -247,19 +253,20 @@ async function vSum(){
   const nat=(a,b)=>String(a).localeCompare(String(b),'vi',{numeric:true});
   const MD=r=>r.mode==='exam'?'exam':'review';   // bài làm cũ chưa có chế độ được tính là ôn tập
   const LB={review:'📖 Ôn tập',exam:'📝 Kiểm tra',any:''},LBT={review:'Ôn tập',exam:'Kiểm tra',any:''};
-  $('#body').innerHTML=`<div class="c noprint"><select id="ss"></select> <select id="sc"></select> <button id="srf" title="Tải lại dữ liệu mới nhất, giữ nguyên bộ lọc">🔄 Làm mới</button> ${MO?'<select id="smd" title="Chọn cách hiển thị điểm"><option value="split">📖 + 📝 Ôn tập và Kiểm tra</option><option value="exam">📝 Chỉ Kiểm tra</option><option value="review">📖 Chỉ Ôn tập</option><option value="any">Gộp (điểm cao nhất)</option></select> ':''}<button id="sex">⬇ Xuất CSV</button> <button class="g" id="spr">🖨 In</button> <button class="g" id="sop">▾ Mở tất cả</button> <button class="g" id="scol">▸ Thu gọn tất cả</button> <button class="g" id="shq"></button> <span id="sm"></span> <span id="sts" class="rsum"></span>
+  $('#body').innerHTML=`<div class="c noprint"><select id="ss"></select> <select id="sc"></select> <button id="srf" title="Tải lại dữ liệu mới nhất, giữ nguyên bộ lọc">🔄 Làm mới</button> ${MO?'<select id="smd" title="Chọn cách hiển thị điểm"><option value="split">📖 + 📝 Ôn tập và Kiểm tra</option><option value="exam">📝 Chỉ Kiểm tra</option><option value="review">📖 Chỉ Ôn tập</option><option value="any">Gộp (điểm cao nhất)</option></select> ':''}<button id="sex">⬇ Xuất CSV</button> <button id="sxj" title="Tải bảng tổng hợp theo bộ lọc hiện tại dạng JSON">⬇ Tải JSON</button> <button class="g" id="spr">🖨 In</button> <button class="g" id="sop">▾ Mở tất cả</button> <button class="g" id="scol">▸ Thu gọn tất cả</button> <button class="g" id="shq"></button> <span id="sm"></span> <span id="sts" class="rsum"></span>
     <div class="rsum">Điểm cao nhất của từng học sinh ở mỗi bài, tính trên ${KEEP_DAYS?'các lần làm trong '+KEEP_DAYS+' ngày gần nhất':'tất cả các lần làm'}. Bấm vào tiêu đề cột (Mã HS hoặc cột điểm) để sắp xếp riêng từng lớp.${MO?' Mỗi bài có 2 cột: <b>📖 Ôn tập</b> và <b>📝 Kiểm tra</b>. Học sinh được xếp theo tổng điểm Kiểm tra, bằng điểm thì xét tổng điểm Ôn tập.':''}</div><div id="hqp" hidden style="margin-top:8px;padding-top:8px;border-top:1px dashed #d9d4c3"></div></div><div id="sout"></div>`;
   $('#sm').textContent='Đang tải…';
   const pull=async(tb,cols,since)=>{const all=[];for(let f=0;;f+=1000){let q=sb.from(tb).select(cols);if(since)q=q.gte('created_at',since);const {data,error}=await q.order('id').range(f,f+999);if(error){$('#sm').className='bad';$('#sm').textContent='Lỗi: '+error.message;return null}all.push(...(data||[]));if(!data||data.length<1000)break}return all};
-  let cl,st,at,qzr,QT;
+  let cl,st,at,qzr,QT,LV={};
   const fetchAll=async()=>{
     const r=await Promise.all([
       sb.from('classes').select('id,school,name').then(r=>r.data||[]),
       pull('students','id,class_id,name,code').then(async r=>r||(($('#sm').textContent=''),await pull('students','id,class_id,name'))),   // chưa có cột code thì lấy không mã
       pull('attempts','id,quiz_id,class_id,student_id,student_name,score,total,created_at'+(MO?',mode':''),weekStart()?weekStart().toISOString():null),
-      sb.from('quizzes').select('id,title').then(r=>r.data||[])]);
+      sb.from('quizzes').select('id,title').then(r=>r.data||[]),
+      sb.from('quiz_notes').select('quiz_id,level').then(r=>r.data||[])]);
     if(!r[1]||!r[2])return false;
-    [cl,st,at,qzr]=r;QT=Object.fromEntries(qzr.map(q=>[q.id,q.title]));return true};
+    [cl,st,at,qzr]=r;LV=Object.fromEntries(r[4].map(n=>[n.quiz_id,n.level||'']));QT=Object.fromEntries(qzr.map(q=>[q.id,q.title]));return true};
   const fillSchools=()=>{const sv=$('#ss').value,schools=[...new Set(cl.map(c=>c.school))].sort(nat);
     $('#ss').innerHTML='<option value="">Tất cả trường</option>'+schools.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');
     if(schools.includes(sv))$('#ss').value=sv};
@@ -331,15 +338,37 @@ async function vSum(){
       nx?SORT[id]={k,d:nx}:delete SORT[id];draw();return}const sm=e.target.closest('summary'),d=sm&&sm.parentElement;if(d&&d.dataset.k)d.open?OPEN.delete(d.dataset.k):OPEN.add(d.dataset.k)});
   const setAll=o=>document.querySelectorAll('#sout details.rp').forEach(d=>{d.open=o;o?OPEN.add(d.dataset.k):OPEN.delete(d.dataset.k)});
   const hqLabel=()=>{$('#shq').textContent='👁 Ẩn/hiện bài'+(HIDDEN.size?' ('+HIDDEN.size+' đang ẩn)':'')};
+  // lọc danh sách bài trong bảng chọn theo level và từ khóa (không đổi trạng thái ẩn/hiện)
+  let hqLv='',hqQ='';
+  const lvOf=q=>{if(LV[q])return LV[q];const m=norm((QT[q]||'')+' '+q).match(/(?:level|lv)[\s\-_]*(\d+)/);return m?'SPARK Level '+m[1]:''};   // bài chưa gán level thì đoán theo tên
+  const hqShown=()=>[...document.querySelectorAll('#hqp label[data-t]')].filter(l=>l.style.display!=='none');
+  const hqFilter=()=>{
+    const words=norm(hqQ).split(/\s+/).filter(Boolean);
+    document.querySelectorAll('#hqp label[data-t]').forEach(l=>{const ok=(!hqLv||(hqLv==='__none'?!l.dataset.lv:l.dataset.lv===hqLv))&&words.every(w=>l.dataset.t.includes(w));l.style.display=ok?'':'none'});
+    const n=hqShown().length,all=document.querySelectorAll('#hqp label[data-t]').length,f=!!(hqLv||words.length);
+    $('#hqc').textContent=f?n+'/'+all+' bài':all+' bài';
+    $('#hqa').textContent=f?'Hiện các bài đang lọc':'Hiện tất cả';
+    $('#hqn').textContent=f?'Ẩn các bài đang lọc':'Ẩn tất cả';
+    $('#hqo').hidden=!f||!n;
+    $('#hqe').hidden=!!n};
   const drawHQ=()=>{
     const L=[...new Set([...at.map(r=>r.quiz_id),...HIDDEN])].sort((x,y)=>nat(QT[x]||x,QT[y]||y));
-    $('#hqp').innerHTML='<div style="margin-bottom:6px"><b>Chọn bài muốn hiển thị</b> <button class="g" id="hqa">Hiện tất cả</button><button class="g" id="hqn">Ẩn tất cả</button></div><div style="display:flex;flex-wrap:wrap;gap:6px 18px">'+
-      (L.map(q=>`<label style="font-size:14px;cursor:pointer;white-space:nowrap"><input type="checkbox" data-hq="${esc(q)}"${HIDDEN.has(q)?'':' checked'}> ${esc(QT[q]||q)}</label>`).join('')||'<span style="color:#888">Chưa có bài nào.</span>')+'</div>';
-    hqLabel()};
+    const lvs=[...new Set(L.map(lvOf).filter(Boolean))].sort(nat),none=L.some(q=>!lvOf(q));
+    if(hqLv&&!(hqLv==='__none'?none:lvs.includes(hqLv)))hqLv='';
+    $('#hqp').innerHTML=`<div style="margin-bottom:6px"><b>Chọn bài muốn hiển thị</b> <select id="hql" aria-label="Chọn level"><option value="">Tất cả level</option>${lvs.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('')}${none?'<option value="__none">Chưa có level</option>':''}</select> <input id="hqs" type="search" placeholder="🔍 Tìm bài (vd: bài 10)" size="24" autocomplete="off" aria-label="Tìm bài" value="${esc(hqQ)}"> <span id="hqc" class="rsum"></span></div>
+      <div style="margin-bottom:8px"><button class="g" id="hqa"></button> <button class="g" id="hqn"></button> <button class="g" id="hqo">Chỉ hiện các bài đang lọc</button></div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px 18px">${L.map(q=>`<label data-lv="${esc(lvOf(q))}" data-t="${esc(norm((QT[q]||'')+' '+q))}" style="font-size:14px;cursor:pointer;white-space:nowrap"><input type="checkbox" data-hq="${esc(q)}"${HIDDEN.has(q)?'':' checked'}> ${esc(QT[q]||q)}</label>`).join('')}</div><div id="hqe" style="color:#888">Không có bài nào khớp.</div>`;
+    $('#hql').value=hqLv;hqFilter();hqLabel()};
   const hqApply=()=>{saveH();drawHQ();draw()};
   $('#shq').onclick=()=>{$('#hqp').hidden=!$('#hqp').hidden};
+  $('#hqp').addEventListener('input',e=>{if(e.target.id==='hqs'){hqQ=e.target.value;hqFilter()}else if(e.target.id==='hql'){hqLv=e.target.value;hqFilter()}});
   $('#hqp').addEventListener('change',e=>{const c=e.target.closest('input[data-hq]');if(!c)return;c.checked?HIDDEN.delete(c.dataset.hq):HIDDEN.add(c.dataset.hq);saveH();hqLabel();draw()});
-  $('#hqp').addEventListener('click',e=>{const id=e.target.id;if(id==='hqa'){HIDDEN.clear();hqApply()}else if(id==='hqn'){at.forEach(r=>HIDDEN.add(r.quiz_id));hqApply()}});
+  $('#hqp').addEventListener('click',e=>{
+    const id=e.target.id;if(id!=='hqa'&&id!=='hqn'&&id!=='hqo')return;
+    const ids=hqShown().map(l=>l.querySelector('input').dataset.hq);
+    if(id==='hqo')at.forEach(r=>HIDDEN.add(r.quiz_id));
+    ids.forEach(q=>id==='hqn'?HIDDEN.add(q):HIDDEN.delete(q));
+    hqApply()});
   $('#sout').addEventListener('click',e=>{const b=e.target.closest('button[data-hide]');if(!b)return;HIDDEN.add(b.dataset.hide);hqApply()});
   $('#sop').onclick=()=>setAll(true);$('#scol').onclick=()=>setAll(false);
   window.onbeforeprint=()=>document.querySelectorAll('#sout details.rp:not([open])').forEach(d=>{d.open=true;d.dataset.p='1'});
@@ -352,6 +381,13 @@ async function vSum(){
       g.R.forEach(r=>rows.push([g.c.school,g.c.name,r.code||'',r.name,r.sums.any,...g.qids.map(q=>{const b=r.B[q]?.any;return b?b.score:''})]));rows.push([])});
     if(rows.length<2)return alert('Không có dữ liệu để xuất');
     dl('tong-hop.csv',rows);
+  };
+  $('#sxj').onclick=()=>{
+    // cùng dữ liệu với CSV: theo trường, lớp và các bài đang hiển thị
+    const rows=SHOWN.flatMap(g=>g.R.map(r=>({truong:g.c.school,lop:g.c.name,maHS:r.code||'',hocSinh:r.name,tongDiem:r.sums.any,
+      diem:g.qids.map(q=>({maBai:q,tenBai:QT[q]||q,diem:r.B[q]?.any?.score??null}))})));
+    if(!rows.length)return alert('Không có dữ liệu để xuất');
+    dlj('tong-hop.json',rows);
   };
   $('#spr').onclick=()=>window.print();
   $('#srf').onclick=async()=>{const b=$('#srf');b.disabled=true;$('#sm').className='';$('#sm').textContent='Đang tải…';
@@ -475,13 +511,15 @@ async function vQz(){
   $('#body').innerHTML=`<div class="c"><h3>Thêm / sửa bài ôn</h3><input id="qi" placeholder="Mã bài, vd: spark-lv2-bai1" size="28"> <input id="qt" placeholder="Tiêu đề bài" size="30"> <input id="ql" list="lvl" placeholder="Level, vd: SPARK Level 2" size="24" autocomplete="off"><datalist id="lvl">${sug.map(x=>`<option value="${esc(x)}">`).join('')}</datalist><br>
     <input id="qd" placeholder="Ghi chú cho giáo viên (học sinh không nhìn thấy)" style="width:100%">
     <textarea id="qj" rows="12" placeholder='Dán JSON câu hỏi (xem sample-questions.json)'></textarea><input type="file" id="qf" accept=".json"> <button id="sv">Lưu bài</button> <span id="m" class="bad"></span></div>
-    <div class="c"><label class="dt">Lọc theo level: <select id="fl"><option value="">Tất cả level</option>${lvs.map(x=>`<option value="${esc(x)}"${x===qLv?' selected':''}>${esc(x)}</option>`).join('')}<option value="__none"${qLv==='__none'?' selected':''}>(Chưa phân level)</option></select></label> <span id="qc" style="color:#666;font-size:14px"></span>
+    <div class="c"><label class="dt">Lọc theo level: <select id="fl"><option value="">Tất cả level</option>${lvs.map(x=>`<option value="${esc(x)}"${x===qLv?' selected':''}>${esc(x)}</option>`).join('')}<option value="__none"${qLv==='__none'?' selected':''}>(Chưa phân level)</option></select></label> <span id="qc" style="color:#666;font-size:14px"></span> <button class="g" id="qall" title="Tải các bài đang hiển thị (theo level đã lọc) vào một file">⬇ Tải tất cả JSON</button>
       <div style="overflow-x:auto"><table id="ql2"></table></div></div>`;
   const draw=()=>{
     const f=$('#fl').value;qLv=f;
     const list=Z.map((q,i)=>[q,i]).filter(([q])=>!f||(f==='__none'?!L[q.id]:L[q.id]===f));
     $('#qc').textContent=list.length+'/'+Z.length+' bài';
-    $('#ql2').innerHTML='<tr><th>Bài<th>Level<th>Ghi chú<th>Số câu<th>Link dán vào admin (data.js)<th></tr>'+(list.length?list.map(([q,i])=>`<tr><td>${esc(q.title)}<td>${esc(L[q.id]||'')}<td style="white-space:pre-wrap;color:#666">${esc(N[q.id]||'')}<td>${q.questions.length}<td><code>quiz.html?q=${esc(q.id)}</code><td><button class="g" data-ed="${i}">Sửa</button><button class="g" data-mg="${i}" title="Chuyển bài làm của bài này sang bài khác">Gộp</button><button class="g" data-rm="${i}">Xóa</button></tr>`).join(''):'<tr><td colspan="6" style="color:#888">Không có bài nào.</tr>');
+    $('#ql2').innerHTML='<tr><th>Bài<th>Level<th>Ghi chú<th>Số câu<th>Link dán vào admin (data.js)<th></tr>'+(list.length?list.map(([q,i])=>`<tr><td>${esc(q.title)}<td>${esc(L[q.id]||'')}<td style="white-space:pre-wrap;color:#666">${esc(N[q.id]||'')}<td>${q.questions.length}<td><code>quiz.html?q=${esc(q.id)}</code><td><button class="g" data-js="${i}" title="Tải câu hỏi của bài này">⬇ JSON</button><button class="g" data-ed="${i}">Sửa</button><button class="g" data-mg="${i}" title="Chuyển bài làm của bài này sang bài khác">Gộp</button><button class="g" data-rm="${i}">Xóa</button></tr>`).join(''):'<tr><td colspan="6" style="color:#888">Không có bài nào.</tr>');
+    document.querySelectorAll('[data-js]').forEach(b=>b.onclick=()=>{const q=Z[b.dataset.js];dlj(q.id+'.json',q.questions)});
+    $('#qall').onclick=()=>{if(!list.length)return alert('Không có bài nào để tải.');dlj('tat-ca-bai-on.json',list.map(([q])=>({id:q.id,title:q.title,level:L[q.id]||'',note:N[q.id]||'',questions:q.questions})))};
     document.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>{const q=Z[b.dataset.ed];EDIT=q.id;$('#qi').value=q.id;$('#qt').value=q.title;$('#ql').value=L[q.id]||'';$('#qd').value=N[q.id]||'';$('#qj').value=JSON.stringify(q.questions,null,1);scrollTo(0,0)});
     document.querySelectorAll('[data-mg]').forEach(b=>b.onclick=async()=>{
       const q=Z[b.dataset.mg],others=Z.filter(x=>x.id!==q.id);
