@@ -1,0 +1,113 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biệt đội Mạng Xanh</title>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Be+Vietnam+Pro:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(#bfe9ff,#fff6d6) fixed;color:#1e2a5a;font:500 17px/1.5 'Be Vietnam Pro',sans-serif;transition:background .5s}
+body.rage{background:linear-gradient(#ffdca8,#fff6d6) fixed}
+main{max-width:640px;margin:auto;padding:14px}
+h1,h2,.boss b{font-family:Bungee,sans-serif;text-align:center;line-height:1.35}.c{text-align:center}
+button,input,select{font:inherit;border-radius:12px;border:2px solid #8cc4f5;background:#fff;color:#1e2a5a;padding:11px 14px;width:100%}
+button{cursor:pointer;text-align:left;margin:6px 0;box-shadow:0 4px 0 #8cc4f566}button:active{transform:translateY(3px);box-shadow:none}
+button:focus-visible{outline:3px solid #2563eb}button:disabled{cursor:default;opacity:.6}
+.f{display:block;margin:8px 0}.go{background:#ffd23f;border-color:#ffd23f;color:#1e2a5a;text-align:center;font-weight:700}
+.ok{background:#bbf7c8;opacity:1!important}.no{background:#ffd9c2;opacity:1!important}.sel{background:#dcd4ff}
+.boss{text-align:center}.face{font-size:76px;display:inline-block;animation:bob 1.4s infinite alternate}
+.bar{height:14px;background:#fff;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:#ff8fab;transition:width .6s}
+.time i{background:#34c3a6;transition:none}.hud{display:flex;justify-content:space-between;margin:10px 0 4px}
+.hit .face{animation:hit .6s}.shake{animation:shake .5s}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row span{flex:1 1 220px}.row button{width:90px;text-align:center}
+.flash{position:fixed;inset:0;pointer-events:none;background:#ffe27a;animation:fade .6s forwards}
+@keyframes bob{to{transform:translateY(-8px) scale(1.06)}}@keyframes hit{30%{transform:rotate(-30deg) scale(.6);filter:brightness(3)}}
+@keyframes shake{20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}@keyframes fade{from{opacity:.6}to{opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
+</style></head><body><main id="app"></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="../config.js"></script>
+<script>
+const S=(text,a,options,explain)=>({text,a,options,explain});
+const DATA=[
+S('Nhóm nào sau đây thích hợp để trở thành bạn bè trực tuyến?',2,['Những người em gặp khi chơi trò chơi trực tuyến.','Những người thực hiện giao hàng đến nhà em.','Những người em biết trong cuộc sống thực.'],'Chỉ nên kết bạn trực tuyến với những người em đã biết ngoài đời để tránh rủi ro từ người lạ.'),
+S('Quyền riêng tư kĩ thuật số là gì?',2,['Trở thành bạn bè trực tuyến chỉ với những người bạn biết trong thế giới thực.','Sử dụng mật khẩu phức tạp.','Bảo vệ thông tin được lưu trữ hoặc chia sẻ trực tuyến.','Che Camera trên máy tính xách tay khi không sử dụng.'],'Đó là việc bảo vệ thông tin được lưu trữ hoặc chia sẻ trực tuyến. Các lựa chọn khác chỉ là một số cách bảo vệ cụ thể.'),
+S('Tùy chọn nào đại diện cho đặc điểm của công dân kĩ thuật số tốt?',3,['Lan truyền tin đồn trên mạng xã hội.','Chia sẻ vị trí của em trên phương tiện truyền thông xã hội.','Sử dụng "Mật khẩu" làm mật khẩu cho tất cả các tài khoản của em.','Giả sử mọi thứ em đăng sẽ được người khác nhìn thấy và chia sẻ.'],'Công dân kĩ thuật số tốt luôn cân nhắc trước khi đăng, vì nội dung có thể được người khác nhìn thấy và chia sẻ.'),
+S('Việc ai đó sử dụng công nghệ để gây ác ý với người khác được gọi là gì?',0,['Bắt nạt trên mạng (Cyberbullying)','Trêu đùa (Trolling)','Là một người ngoài cuộc','Là một người bênh vực'],'Dùng công nghệ để cố ý làm tổn thương người khác là bắt nạt trên mạng.'),
+S('Một người lạ đăng bình luận tiêu cực về bạn An. An xóa đi nhưng người đó lại tiếp tục viết những bình luận ác ý hơn. Hành động của người lạ được gọi là gì?',0,['Bắt nạt trực tuyến (Cyberbully)','Một người mạo danh - lừa đảo (Catfish)','Một Hacker (Hacker)','Một kẻ lừa đảo (Scammer)'],'Liên tục đăng bình luận ác ý nhắm vào một người là bắt nạt trực tuyến.'),
+S('Tùy chọn nào là ví dụ về bắt nạt trực tuyến?',2,['Tạo niềm vui cho một người bạn cùng lớp vào giờ ra chơi.','Bị bỏ rơi khỏi cuộc trò chuyện vào bữa trưa.','Đăng tin nhắn ác ý về ai đó trên phương tiện truyền thông xã hội.','Thích một bài đăng của một người bạn trực tuyến mà em không biết.'],'Bắt nạt trực tuyến diễn ra qua công nghệ, ví dụ đăng tin nhắn ác ý về người khác.'),
+S('Trolling là gì?',1,['Cố tình bỏ ai đó ra ngoài.','Cố gắng làm cho ai đó tức giận bằng cách đăng những điều ác ý về họ.','Đăng nhập vào trang cá nhân của người khác và mạo danh người đó.','Chia sẻ thông tin cá nhân về ai đó mà không có sự cho phép của họ.'],'Trolling là cố ý đăng nội dung khiêu khích, ác ý để làm người khác tức giận.'),
+S('Em đang trò chuyện trực tuyến với một người bạn và một cuộc tranh cãi nảy sinh. Em nên làm gì?',2,['Nhờ một người bạn khác hỗ trợ em.','Phớt lờ bạn bè của em cho đến khi họ ngừng nói chuyện.','Rời khỏi cuộc trò chuyện.','Tìm bằng chứng để giành chiến thắng trong cuộc tranh luận.'],'Rời khỏi cuộc trò chuyện giúp mọi người bình tĩnh lại và tránh làm tranh cãi nặng thêm.'),
+S('Em nên làm gì nếu em bị người lạ có hành vi trực tuyến tục tĩu không phù hợp?',0,['Nói với cha mẹ hoặc giáo viên của em.','Nói với người lạ rằng em không thích hành vi của họ.','Yêu cầu người lạ dừng hành vi.','Trò chuyện với người lạ để giữ họ trực tuyến.'],'Hãy báo ngay cho người lớn em tin tưởng và không trả lời người lạ.'),
+{text:'Chọn Đúng hoặc Sai cho mỗi phát biểu về việc đăng thông tin trên Internet.',pairs:[['Sẽ không ai nhìn thấy nội dung em đã đăng ngoại trừ những người theo dõi em.','Sai'],['Xóa một hình ảnh hoặc Video khỏi phương tiện truyền thông xã hội sẽ được xóa vĩnh viễn.','Sai'],['Những gì em đăng trên Internet có thể ảnh hưởng đến những gì mọi người nghĩ về em.','Đúng']],explain:'Nội dung đã đăng có thể bị sao chép, chia sẻ lại, vẫn tồn tại sau khi xóa và ảnh hưởng đến cách người khác nhìn nhận em.'},
+S('Em thấy những bình luận ác ý trong một nhóm trực tuyến. Là một công dân tốt của kỉ nguyên số, em nên làm gì?',1,['Bình luận ác ý là OK nếu chúng bị xóa sau khi nhóm đọc chúng.','Những bình luận này sẽ trực tuyến mãi mãi.','Chúng ta chỉ nên đăng những bình luận ác ý trong một cuộc trò chuyện riêng tư.','Em có thể đăng những bình luận ác ý nếu người khác không nhìn thấy chúng.'],'Cần nhắc mọi người rằng bình luận đã đăng có thể tồn tại rất lâu vì có thể bị lưu lại hoặc chia sẻ.'),
+S('Em tìm tên mình và thấy cả những ảnh em đã xóa khỏi trang Web từng đăng. Điều này có nghĩa là gì?',2,['Em cần làm mới trang kết quả tìm kiếm.','Chủ sở hữu trang Web vẫn chưa xóa xong ảnh.','Thông tin được đăng trực tuyến có thể được sao chép hoặc chia sẻ bởi những người khác.','Dữ liệu công cụ tìm kiếm đã không được cập nhật gần đây.'],'Ảnh đã đăng có thể bị người khác sao chép, nên xóa bản gốc không xóa được các bản sao.')];
+const app=document.getElementById('app');
+let deaths,pts,list,i,score,stars,hp,combo,tick,ac,miss;
+const mix=a=>{a=[...a];for(let k=a.length-1;k>0;k--){let j=Math.random()*(k+1)|0;[a[k],a[j]]=[a[j],a[k]]}return a};
+function el(tag,cls,text,parent=app){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;parent.append(e);return e}
+function tone(f,d=.15,w=0){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+w;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.07,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+let sb=null;try{if(typeof SB!=='undefined'&&window.supabase)sb=supabase.createClient(SB.url,SB.key)}catch(e){}
+const quizId=new URLSearchParams(location.search).get('q')||'splv2_cd2';
+let who=null,base={right:0,total:0},t0=0;
+function field(label,tag){const l=el('label','f',label);return el(tag,'',null,l)}
+function fill(sel,rows,ph){sel.innerHTML='';for(const[v,t]of[['',ph],...rows])el('option','',t,sel).value=v;sel.disabled=!rows.length}
+const byName=(a,b)=>String(a).localeCompare(String(b),'vi',{numeric:true});
+function form(){const tag=sb?'select':'input';
+const sc=field('Trường',tag),cl=field('Lớp',tag),nm=field('Tên của em',tag),msg=el('p','c','');
+const go=el('button','go','Bắt đầu chơi');go.disabled=true;
+const val=e=>sb?(e.selectedOptions[0]&&e.value?e.selectedOptions[0].textContent:''):e.value.trim();
+const check=()=>go.disabled=!(val(sc)&&val(cl)&&val(nm));
+go.onclick=()=>{who={school:val(sc),cls:val(cl),name:val(nm),cid:sb?cl.value:'',sid:sb?nm.value:''};if(!sb)store.set('who',who);base={right:0,total:0};start(mix(DATA))};
+if(!sb){const old=store.get('who',{});sc.value=old.school||'';cl.value=old.cls||'';sc.maxLength=cl.maxLength=nm.maxLength=60;[sc,cl,nm].forEach(e=>e.oninput=check);check();return}
+let classes=[];const fail=()=>msg.textContent='Chưa tải được danh sách. Em hãy tải lại trang hoặc báo thầy cô.';
+fill(sc,[],'Đang tải…');fill(cl,[],'Chọn trường trước');fill(nm,[],'Chọn lớp trước');
+sb.rpc('list_classes').then(({data,error})=>{if(error)return fail();classes=data||[];fill(sc,[...new Set(classes.map(c=>c.school))].sort(byName).map(x=>[x,x]),'Chọn trường')},fail);
+sc.onchange=()=>{fill(cl,classes.filter(c=>c.school===sc.value).sort((a,b)=>byName(a.name,b.name)).map(c=>[c.id,c.name]),'Chọn lớp');fill(nm,[],'Chọn lớp trước');check()};
+cl.onchange=async()=>{const id=cl.value;fill(nm,[],'Đang tải…');check();if(!id)return;
+let res;try{res=await sb.rpc('list_students_v2',{p_class:String(id)})}catch(e){}
+if(!res||res.error||!Array.isArray(res.data))res=await sb.rpc('list_students',{p_class:id});const{data,error}=res;if(cl.value!==id)return;if(error)return fail();
+fill(nm,(data||[]).sort((a,b)=>(!a.code-!b.code)||byName(a.code||'',b.code||'')||byName(a.name,b.name)).map(x=>[x.id,x.code?x.code+' - '+x.name:x.name]),'Chọn tên')};
+nm.onchange=check}
+async function save(status){const key='best:'+quizId+':'+JSON.stringify([who.school,who.cls,who.sid||who.name]);
+const best=store.get(key,base.best??null);
+if(best!==null&&score<=best){status.textContent='Điểm cao nhất đã ghi là '+best+'. Lượt này không cao hơn nên không ghi thêm.';return}
+const keep=()=>{base.best=score;store.set(key,score)};
+const rec={...who,score,right:stars,total:DATA.length,quiz:quizId,sec:Math.round((Date.now()-t0)/1000),at:new Date().toLocaleString('vi-VN')};
+const ok=store.set('results',[rec,...store.get('results',[]).filter(x=>!(x.quiz===quizId&&x.school===rec.school&&x.cls===rec.cls&&x.name===rec.name))].slice(0,300));
+if(!sb&&ok)keep();
+const local=ok?'Đã lưu kết quả trên máy này.':'Không lưu được trên máy này.';
+if(!sb||!quizId){status.textContent=local+(sb?' Chưa gửi lên hệ thống vì đường link thiếu mã bài (?q=…).':'');return}
+status.textContent='Đang gửi kết quả…';
+try{const{error}=await sb.rpc('submit_attempt',{p_class:rec.cid,p_student:rec.sid,p_quiz:quizId,p_score:score,p_total:1000,p_answers:[]});if(error)throw error;keep();status.textContent='Đã gửi kết quả lên hệ thống ✅'}
+catch(e){status.textContent=local+' Chưa gửi được lên hệ thống, em hãy báo thầy cô.'}}
+
+function home(){clearInterval(tick);document.body.className='';app.innerHTML='';el('div','boss').innerHTML='<span class="face">🦠</span>';el('h1','','Biệt đội Mạng Xanh');
+el('p','c','Virus đang quậy phá Thành phố Mạng! Trả lời đúng để tiêu diệt Virus. Em có 4 khiên, sai hoặc hết giờ sẽ dùng mất 1 khiên. Hết khiên bị trừ 50 điểm. Đúng đủ 12 câu mới được lưu điểm.');form()}
+function start(l){deaths=0;list=l;i=pts=score=stars=combo=0;hp=4;miss=[];t0=Date.now();show()}
+const fmt=()=>{const t=Math.round((Date.now()-t0)/1000);return Math.floor(t/60)+' phút '+t%60+' giây'};
+function again(l){list=l;i=combo=0;hp=4;miss=[];show()}
+function show(){const q=list[i],n=list.length,rage=i>=n-3||hp===1;document.body.className=rage?'rage':'';app.innerHTML='';scrollTo(0,0);
+const boss=el('div','boss');el('span','face',rage?'🦠':'🦠',boss);el('b','',i===n-1?' Câu cuối cùng!':rage?' Tăng tốc!':' Virus',boss);
+const life=el('i','',null,el('div','bar',null,boss));life.style.width=(DATA.length-stars)/DATA.length*100+'%';
+const hud=el('div','hud');const sh=el('span','','🛡️'.repeat(hp)+'🤍'.repeat(4-hp),hud);el('span','','Câu '+(i+1)+'/'+n,hud);const pt=el('span','',score+' điểm',hud);
+const tm=el('i','',null,el('div','bar time'));const clock=el('p','c','');el('h3','',q.text);
+let done=false,left;const max=40,end=Date.now()+max*1000,btns=[];let last;
+function finishQ(good){if(done)return;done=true;clearInterval(tick);btns.forEach(b=>b.disabled=true);
+if(good){stars++;combo++;pts+=1000/DATA.length*(left>max/2?1:.8);score=Math.max(0,Math.round(pts)-50*deaths);
+boss.classList.add('hit');life.style.width=(DATA.length-stars)/DATA.length*100+'%';[523,784,1046].forEach((f,k)=>tone(f,.2,k*.08))}
+else{combo=0;hp--;miss.push(q);app.classList.remove('shake');void app.offsetWidth;app.classList.add('shake');const f=el('div','flash',null,document.body);setTimeout(()=>f.remove(),700);tone(260,.3)}
+sh.textContent='🛡️'.repeat(hp)+'🤍'.repeat(4-hp);pt.textContent=score+' điểm';
+const msg=el('h2','',good?(combo>1?'Liên hoàn x'+combo+'! ⚡':'Chính xác! 🌟'):left>0?'Chưa đúng, cố lên nhé! 💪':'Hết giờ rồi! ⏰');
+el('p','',q.explain);el('button','go',hp&&i<n-1?'Câu tiếp theo':'Xem kết quả').onclick=()=>{app.classList.remove('shake');if(hp&&++i<n)show();else result()};msg.scrollIntoView({block:'nearest',behavior:'smooth'})}
+if(q.pairs){const pick=[];q.pairs.forEach(([t],k)=>{const r=el('div','row');el('span','',t,r);const two=['Đúng','Sai'].map(c=>{const b=el('button','',c,r);btns.push(b);b.onclick=()=>{pick[k]=c;two.forEach(x=>x.classList.toggle('sel',x===b));if(q.pairs.every((_,j)=>pick[j]))go.disabled=false};return b})});
+const go=el('button','go','Trả lời');go.disabled=true;btns.push(go);go.onclick=()=>finishQ(q.pairs.every((p,k)=>p[1]===pick[k]))}
+else mix(q.options.map((t,k)=>[t,k])).forEach(([t,k])=>{const b=el('button','',t);b.dataset.k=k;btns.push(b);b.onclick=()=>{b.classList.add(k===q.a?'ok':'no');btns.forEach(x=>{if(+x.dataset.k===q.a)x.classList.add('ok')});finishQ(k===q.a)}});
+const run=()=>{left=Math.max(0,(end-Date.now())/1000);tm.style.width=left/max*100+'%';const s=Math.ceil(left);clock.textContent='⏰ Còn '+s+' giây · Tổng thời gian: '+fmt();if(s<=8&&s!==last&&s>0)tone(660,.08);last=s;if(!left)finishQ(false)};
+clearInterval(tick);run();tick=setInterval(run,100)}
+function result(){const win=hp>0,full=stars===DATA.length;if(!win){deaths++;score=Math.max(0,Math.round(pts)-50*deaths)}document.body.className=win?'':'rage';app.innerHTML='';scrollTo(0,0);el('div','boss').innerHTML='<span class="face">'+(full?'🏆':'🦠')+'</span>';
+el('h1','',full?'Thành phố Mạng được cứu!':'Suýt được rồi!');el('h2','',score+' / 1000 điểm');el('p','c','Đúng '+stars+'/'+DATA.length+' câu.');el('p','c','Tổng thời gian làm bài: '+fmt());
+if(deaths)el('p','c','Đã hết khiên '+deaths+' lần, trừ '+50*deaths+' điểm.');
+const st=el('p','c','');if(full)save(st);else st.textContent='Em cần trả lời đúng cả '+DATA.length+' câu thì điểm mới được lưu.';
+const next=mix(miss).concat(list.slice(i+1));
+el('button','go',next.length?'Chơi tiếp '+next.length+' câu còn lại':'Chơi lại từ đầu').onclick=()=>next.length?again(next):start(mix(DATA));
+if(miss.length){el('h3','','Câu cần ôn lại');miss.forEach(q=>el('p','',q.text+' → '+q.explain))}}
+home();
+</script></body></html>
