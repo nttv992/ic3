@@ -43,6 +43,7 @@ body{transition:background-color 1s}
 @keyframes blink{50%{opacity:.2}}
 .f{display:block;margin:10px 0}.f input,.f select{display:block;width:100%;box-sizing:border-box;font:inherit;color:var(--ink);background:var(--card);border:3px solid var(--line);border-radius:14px;padding:8px}
 table{width:100%;border-collapse:collapse;font-size:15px}td,th{border-bottom:1px solid var(--line);padding:4px;text-align:left}
+.home{display:inline-block;margin:12px 0 0 14px;padding:6px 16px;border-radius:14px;background:var(--card);border:3px solid var(--line);color:var(--ink);text-decoration:none;font-weight:800}
 .zones{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
 .zone{background:var(--card);border-radius:16px;overflow:hidden;min-height:170px}
 .zone .head{width:100%;border:0;border-radius:0;text-align:center;color:#fff;font-weight:800;background:#23803f}
@@ -84,7 +85,8 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{border-bottom:1px
 @keyframes hover{50%{transform:translateY(-18px) rotate(6deg)}}
 @keyframes fire{to{transform:scaleY(1.45)}}
 @media(prefers-reduced-motion:reduce){.scene span{animation:none!important}body{transition:none}.r{transition:none}.sky{display:none}.hero,.flame{animation:none}}
-</style></head><body><main id="app"></main>
+</style></head><body><a class="home" href="https://nttv992.github.io/ic3/splv2_onluyen.html">⬅ Quay lại ôn luyện</a>
+<main id="app"></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="../config.js"></script>
 <script>
@@ -149,7 +151,7 @@ sc.onchange=()=>{fill(cl,classes.filter(c=>c.school===sc.value).sort((a,b)=>byNa
 cl.onchange=async()=>{const id=cl.value;fill(nm,[],'Đang tải…');check();if(!id)return;
 let res;try{res=await sb.rpc('list_students_v2',{p_class:String(id)})}catch(e){}
 if(!res||res.error||!Array.isArray(res.data))res=await sb.rpc('list_students',{p_class:id});const{data,error}=res;if(cl.value!==id)return;if(error)return fail();
-fill(nm,(data||[]).sort((a,b)=>byName(a.name,b.name)).map(x=>[x.id,x.code?x.code+' - '+x.name:x.name]),'Chọn tên')};
+fill(nm,(data||[]).sort((a,b)=>(!a.code-!b.code)||byName(a.code||'',b.code||'')||byName(a.name,b.name)).map(x=>[x.id,x.code?x.code+' - '+x.name:x.name]),'Chọn tên')};
 nm.onchange=check}
 async function save(status){if(base.total){status.textContent='Lượt làm lại để ôn tập, điểm ban đầu được giữ nguyên.';return}
 const rec={...who,score,right:stars,total:list.length,sec:Math.round((Date.now()-t0)/1000),at:new Date().toLocaleString('vi-VN')};
