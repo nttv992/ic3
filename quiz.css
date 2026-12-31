@@ -458,3 +458,14 @@ body{background:linear-gradient(180deg,#fff3c9,#faf8f3 420px) no-repeat,#faf8f3}
 
 /* ---------- Highlight từ trong câu hỏi (==từ==) ---------- */
 .q mark{background:#ffe27a;color:inherit;border-radius:6px;padding:0 .18em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+/* ---------- Đáp án không in đậm ---------- */
+.opt,                                   /* trắc nghiệm */
+.cl .ci .ct,.cr .ci .ct,                /* câu nối */
+.mrow select,                           /* ghép bằng danh sách thả xuống */
+.tbtn,                                  /* Đúng/Sai, Có/Không */
+.sit,                                   /* phân loại */
+.chip,                                  /* kéo thả */
+.fillq input,                           /* điền chỗ trống */
+.ans,.ans2,.fba,.fba strong             /* đáp án đúng hiện sau khi chấm */
+{font-weight:400}
