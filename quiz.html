@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://ldemozqloryuzuxrlzho.supabase.co" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="quiz.css?v=34">
+<link rel="stylesheet" href="quiz.css?v=35">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 <script src="data.js"></script>
@@ -13,6 +13,8 @@
 <main class="wrap" id="app"><div class="card">Đang tải…</div></main>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// Highlight trong câu hỏi: gõ ==từ cần tô== trong nội dung câu
+const hl=s=>esc(s).replace(/==(?=\S)(.*?\S)==/g,'<mark>$1</mark>');
 const sb=supabase.createClient(SB.url,SB.key),qid=new URLSearchParams(location.search).get('q'),app=$('#app');
 // Hộp thoại thay alert/confirm (chữ to, dễ đọc). dlg(msg) = thông báo; dlg(msg,true) = hỏi Đồng ý/Huỷ → Promise<boolean>
 function dlg(msg,ask){
@@ -220,9 +222,9 @@ const topbar=f=>{const p=Math.min(Math.max(f*100,3),97);return `<div class="top"
 function show(rv){
   if(rv&&fxStop)fxStop();
   const q=Q[i],XM=!rv&&MODE==='exam';locked=!!rv;REVM=!!rv;sel=null;P=null;let b='';qmode(rv?(REC&&REC.mode==='exam'?'exam':'review'):MODE);
-  if(q.type==='fill')b=`<div class="q fillq">${q.text.split('___').map(esc).join('<input autocomplete="off">')}</div>`;
+  if(q.type==='fill')b=`<div class="q fillq">${hl(q.text).split('___').join('<input autocomplete="off">')}</div>`;
   else{
-    b=`<div class="q">${esc(q.text)}</div>`+(img(q.image)?`<img class="qimg" src="${img(q.image)}" alt="" title="Bấm để phóng to">`:'');
+    b=`<div class="q">${hl(q.text)}</div>`+(img(q.image)?`<img class="qimg" src="${img(q.image)}" alt="" title="Bấm để phóng to">`:'');
     if(q.type==='single'||q.type==='multi')b+=(q.type==='multi'?`<p class="hint" id="mh">Chọn đúng ${q.answer.length} đáp án</p>`:'')+`<div class="opts${isPos(q)?' pos':''}${q.options.some(o=>img(O(o).img))?' imgs n'+Math.min(q.options.length,4):''}">${q.options.map((o,k)=>{o=O(o);const u=img(o.img);return `<button class="opt${u?' pic':''}" data-k="${k}"><span class="mkr${q.type==='multi'?' sq':''}"></span>${u?`<img src="${u}" alt="${esc(o.alt||'')}"><span class="zb" role="button" tabindex="0" aria-label="Phóng to ảnh" data-src="${u}">🔍</span>`:''}${o.text?`<span class="tx">${esc(o.text)}</span>`:''}<span class="rs"></span></button>`}).join('')}</div>`;
     else if(q.type==='sort')b+='<p class="hint">Bấm chọn 1 thẻ rồi bấm vào khung nhóm để xếp vào, hoặc kéo-thả thẻ vào khung. Bấm vào thẻ đã xếp để đưa nó trở lại.</p><div class="sx"></div>';
     else if(isConn(q))b+='<p class="hint">Bấm chọn 1 mục bên trái rồi bấm mục tương ứng bên phải để nối.</p><div class="cn"></div>';

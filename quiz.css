@@ -455,3 +455,6 @@ body{background:linear-gradient(180deg,#fff3c9,#faf8f3 420px) no-repeat,#faf8f3}
 .opt{padding:17px 20px}
 @media(max-width:700px){.card,.pickcard{padding:20px 16px}}
 #tet{z-index:-1}
+
+/* ---------- Highlight từ trong câu hỏi (==từ==) ---------- */
+.q mark{background:#ffe27a;color:inherit;border-radius:6px;padding:0 .18em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
