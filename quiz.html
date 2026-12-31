@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://ldemozqloryuzuxrlzho.supabase.co" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="quiz.css?v=37">
+<link rel="stylesheet" href="quiz.css?v=38">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 <script src="data.js"></script>
@@ -64,10 +64,12 @@ const isPair=q=>q.type==='drag'||q.type==='match'||q.type==='connect'||q.type===
 const tfc=q=>Array.isArray(q.choices)&&q.choices.length>=2?q.choices.slice(0,2).map(String):(q.pairs.some(p=>/^(đúng|sai)$/i.test(String(p[1]).trim()))?['Đúng','Sai']:['Có','Không']);
 // type "match" = ghép bằng danh sách thả xuống; type "connect" = bấm mục trái rồi bấm mục phải để nối
 const isConn=q=>q.type==='connect';
+// Bỏ dấu == ở nơi không tô được (danh sách thả xuống)
+const plain=s=>String(s??'').replace(/==(?=\S)(.*?\S)==/g,'$1');
 const O=o=>typeof o==='string'?{text:o}:(o||{});
 const img=u=>/^(https?:\/\/|images\/|data:image\/)/i.test(u||'')?esc(u):'';
 // Nhãn bên trái của câu ghép/kéo thả: nếu là đường dẫn ảnh thì hiện <img>, ngược lại hiện chữ
-const lbl=u=>img(u)?`<img class="pimg" src="${img(u)}" alt="" title="Bấm để phóng to" draggable="false">`:esc(u);
+const lbl=u=>img(u)?`<img class="pimg" src="${img(u)}" alt="" title="Bấm để phóng to" draggable="false">`:hl(u);
 const lab=(o,k)=>{o=O(o);return o.text||o.alt||'Hình '+(k+1)};
 
 
@@ -225,13 +227,13 @@ function show(rv){
   if(q.type==='fill')b=`<div class="q fillq">${hl(q.text).split('___').join('<input autocomplete="off">')}</div>`;
   else{
     b=`<div class="q">${hl(q.text)}</div>`+(img(q.image)?`<img class="qimg" src="${img(q.image)}" alt="" title="Bấm để phóng to">`:'');
-    if(q.type==='single'||q.type==='multi')b+=(q.type==='multi'?`<p class="hint" id="mh">Chọn đúng ${q.answer.length} đáp án</p>`:'')+`<div class="opts${isPos(q)?' pos':''}${q.options.some(o=>img(O(o).img))?' imgs n'+Math.min(q.options.length,4):''}">${q.options.map((o,k)=>{o=O(o);const u=img(o.img);return `<button class="opt${u?' pic':''}" data-k="${k}"><span class="mkr${q.type==='multi'?' sq':''}"></span>${u?`<img src="${u}" alt="${esc(o.alt||'')}"><span class="zb" role="button" tabindex="0" aria-label="Phóng to ảnh" data-src="${u}">🔍</span>`:''}${o.text?`<span class="tx">${esc(o.text)}</span>`:''}<span class="rs"></span></button>`}).join('')}</div>`;
+    if(q.type==='single'||q.type==='multi')b+=(q.type==='multi'?`<p class="hint" id="mh">Chọn đúng ${q.answer.length} đáp án</p>`:'')+`<div class="opts${isPos(q)?' pos':''}${q.options.some(o=>img(O(o).img))?' imgs n'+Math.min(q.options.length,4):''}">${q.options.map((o,k)=>{o=O(o);const u=img(o.img);return `<button class="opt${u?' pic':''}" data-k="${k}"><span class="mkr${q.type==='multi'?' sq':''}"></span>${u?`<img src="${u}" alt="${esc(o.alt||'')}"><span class="zb" role="button" tabindex="0" aria-label="Phóng to ảnh" data-src="${u}">🔍</span>`:''}${o.text?`<span class="tx">${hl(o.text)}</span>`:''}<span class="rs"></span></button>`}).join('')}</div>`;
     else if(q.type==='sort')b+='<p class="hint">Bấm chọn 1 thẻ rồi bấm vào khung nhóm để xếp vào, hoặc kéo-thả thẻ vào khung. Bấm vào thẻ đã xếp để đưa nó trở lại.</p><div class="sx"></div>';
     else if(isConn(q))b+='<p class="hint">Bấm chọn 1 mục bên trái rồi bấm mục tương ứng bên phải để nối.</p><div class="cn"></div>';
     else if(q.type==='tf'){const c=tfc(q);
-      b+=`<div class="tfl${c.join('').length>16?' long':''}"><div class="tfh"><span></span><span>${esc(c[0])}</span><span>${esc(c[1])}</span></div>${q.pairs.map((p,k)=>`<div class="trow" data-k="${k}"><span class="tx">${lbl(p[0])}</span><button type="button" class="tbtn" data-k="${k}" data-v="${esc(c[0])}">${esc(c[0])}</button><button type="button" class="tbtn" data-k="${k}" data-v="${esc(c[1])}">${esc(c[1])}</button></div>`).join('')}</div>`}
+      b+=`<div class="tfl${c.join('').length>16?' long':''}"><div class="tfh"><span></span><span>${hl(c[0])}</span><span>${hl(c[1])}</span></div>${q.pairs.map((p,k)=>`<div class="trow" data-k="${k}"><span class="tx">${lbl(p[0])}</span><button type="button" class="tbtn" data-k="${k}" data-v="${esc(c[0])}">${hl(c[0])}</button><button type="button" class="tbtn" data-k="${k}" data-v="${esc(c[1])}">${hl(c[1])}</button></div>`).join('')}</div>`}
     else if(q.type==='match'){const vs=Array.isArray(q.choices)&&q.choices.length?[...new Set([...q.choices,...q.pairs.map(x=>x[1])])]:[...new Set(q.pairs.map(x=>x[1]))].sort();
-      b+=`<div>${q.pairs.map((p,k)=>`<div class="mrow"><span class="tx">${lbl(p[0])}</span><div class="mr"><select data-k="${k}"><option value="">-- Lựa chọn đáp án --</option>${vs.map(v=>`<option>${esc(v)}</option>`).join('')}</select></div></div>`).join('')}</div>`}
+      b+=`<div>${q.pairs.map((p,k)=>`<div class="mrow"><span class="tx">${lbl(p[0])}</span><div class="mr"><select data-k="${k}"><option value="">-- Lựa chọn đáp án --</option>${vs.map(v=>`<option value="${esc(v)}">${esc(plain(v))}</option>`).join('')}</select></div></div>`).join('')}</div>`}
     else b+='<p class="hint">Chạm vào chữ rồi chạm vào ô, hoặc kéo thả</p><div class="dq"></div>';
   }
   const top=rv?`<div class="top"><span class="cnt">Câu ${i+1}/${Q.length}</span><span class="rvtag">👁 Xem lại bài làm · Lần ${REC.n}</span></div>`:(XM?examTop():topbar(i/Q.length));
@@ -276,13 +278,13 @@ function restore(q,a){
 function fbox(q,a){
   const r=ok(q,a),f=frac(q,a),c=r?'good':f>0?'part':'bad';
   const t=r?'Chính xác!':f>0?'Đúng một phần':'Chưa đúng',ic=r?'✓':f>0?'◐':'✗';
-  const ans=r||isConn(q)||q.type==='sort'?'':`<span class="fba">Đáp án: <strong>${esc(shown(q))}</strong></span>`;
+  const ans=r||isConn(q)||q.type==='sort'?'':`<span class="fba">Đáp án: <strong>${hl(shown(q))}</strong></span>`;
   const ex=q.explain?`<p class="fbe">${esc(q.explain)}</p>`:'';
   return `<div class="fb ${c}"><div class="fbh"><span class="fbi">${ic}</span><b>${t}</b>${ans}</div>${ex}</div>`;
 }
 
 let selIdx=-1;
-const chip=(v,bi)=>`<span class="chip${bi!==undefined&&sel===v&&selIdx===bi?' sel':''}" draggable="true" data-v="${esc(v)}"${bi!==undefined?` data-bi="${bi}"`:''}>${esc(v)}</span>`;
+const chip=(v,bi)=>`<span class="chip${bi!==undefined&&sel===v&&selIdx===bi?' sel':''}" draggable="true" data-v="${esc(v)}"${bi!==undefined?` data-bi="${bi}"`:''}>${hl(v)}</span>`;
 function drawDrag(){
   const q=Q[i],bank=[],cnt={};q.pairs.forEach(x=>cnt[x[1]]=(cnt[x[1]]||0)+1);P.forEach(x=>{if(x)cnt[x]--});Object.keys(cnt).forEach(v=>{for(let n=0;n<cnt[v];n++)bank.push(v)});bank.sort();
   $('.dq').classList.toggle('pics',q.pairs.some(x=>!!img(x[0])));
@@ -315,7 +317,7 @@ document.addEventListener('keydown',e=>{
 const CC=['#4da3ff','#ff9a3d','#3fcb7a','#a57bff','#ff7ab6','#2fcfc9','#ffc83d','#ff6b5b'];
 function drawConn(){
   const q=Q[i],cc=k=>CC[k%CC.length];
-  $('.cn').innerHTML=`<div class="cl">${q.pairs.map((p,k)=>`<button type="button" class="ci${CS===k?' sel':''}${P[k]?' linked':''}" data-k="${k}" style="--cc:${cc(k)}"><span class="cb">${k+1}</span><span class="ct">${esc(p[0])}</span></button>`).join('')}</div><div class="cr">${RV.map(v=>{const k=P.indexOf(v);return `<button type="button" class="ci ri${k>-1?' linked':''}" data-v="${esc(v)}"${k>-1?` style="--cc:${cc(k)}"`:''}><span class="cb">${k>-1?k+1:''}</span><span class="ct">${esc(v)}</span></button>`}).join('')}</div>`;
+  $('.cn').innerHTML=`<div class="cl">${q.pairs.map((p,k)=>`<button type="button" class="ci${CS===k?' sel':''}${P[k]?' linked':''}" data-k="${k}" style="--cc:${cc(k)}"><span class="cb">${k+1}</span><span class="ct">${hl(p[0])}</span></button>`).join('')}</div><div class="cr">${RV.map(v=>{const k=P.indexOf(v);return `<button type="button" class="ci ri${k>-1?' linked':''}" data-v="${esc(v)}"${k>-1?` style="--cc:${cc(k)}"`:''}><span class="cb">${k>-1?k+1:''}</span><span class="ct">${hl(v)}</span></button>`}).join('')}</div>`;
 }
 document.addEventListener('click',e=>{
   if(locked||!Q||!$('.cn'))return;
@@ -332,9 +334,9 @@ document.addEventListener('click',e=>{
 const GC=['#3fa65f','#e8791b','#2f7fe0','#a057e8','#e0508a','#13a8a0'];
 function drawSort(){
   const q=Q[i],n=q.items.length,done=P.filter(x=>x!==null).length;
-  const it=k=>`<button type="button" class="sit${SS===k?' sel':''}" draggable="true" data-k="${k}"><span class="sg">⋮⋮</span>${esc(q.items[k].text)}</button>`;
+  const it=k=>`<button type="button" class="sit${SS===k?' sel':''}" draggable="true" data-k="${k}"><span class="sg">⋮⋮</span><span>${hl(q.items[k].text)}</span></button>`;
   $('.sx').innerHTML=`<div class="scount">Đã phân loại: ${done}/${n}</div>
-  <div class="sbxs">${q.groups.map((g,gi)=>`<div class="sbox" data-g="${gi}" style="--gc:${GC[gi%GC.length]}"><div class="sh">${esc(g)}</div><div class="sb">${q.items.map((_,k)=>P[k]===gi?it(k):'').join('')}</div></div>`).join('')}</div>
+  <div class="sbxs">${q.groups.map((g,gi)=>`<div class="sbox" data-g="${gi}" style="--gc:${GC[gi%GC.length]}"><div class="sh">${hl(g)}</div><div class="sb">${q.items.map((_,k)=>P[k]===gi?it(k):'').join('')}</div></div>`).join('')}</div>
   <div class="slabel">📦 Các mục cần phân loại:</div>
   <div class="sbank">${q.items.map((_,k)=>P[k]===null?it(k):'').join('')}</div>`;
 }
@@ -438,13 +440,13 @@ function mark(q,a){
   });
   else if(q.type==='fill')document.querySelectorAll('.fillq input').forEach((x,k)=>{
     const acc=[].concat(q.answer[k]),g=acc.some(s=>s.toLowerCase()===x.value.trim().toLowerCase());
-    x.disabled=true;x.classList.add(g?'good':'bad');if(!g)x.insertAdjacentHTML('afterend',`<small class="ans">✓ ${esc(acc[0])}</small>`);
+    x.disabled=true;x.classList.add(g?'good':'bad');if(!g)x.insertAdjacentHTML('afterend',`<small class="ans">✓ ${hl(acc[0])}</small>`);
   });
   else if(q.type==='sort'){
-    document.querySelectorAll('.sit').forEach(t=>{const k=+t.dataset.k,g=a[k]===q.items[k].group;t.classList.add(g?'good':'bad');t.draggable=false;if(!g)t.insertAdjacentHTML('beforeend',`<small class="ans">✓ ${esc(q.groups[q.items[k].group])}</small>`)});
+    document.querySelectorAll('.sit').forEach(t=>{const k=+t.dataset.k,g=a[k]===q.items[k].group;t.classList.add(g?'good':'bad');t.draggable=false;if(!g)t.insertAdjacentHTML('beforeend',`<small class="ans">✓ ${hl(q.groups[q.items[k].group])}</small>`)});
   }
   else if(isConn(q)){
-    document.querySelectorAll('.cl .ci').forEach((t,k)=>{const g=a[k]===q.pairs[k][1];t.classList.add(g?'good':'bad');if(!g)t.querySelector('.ct').insertAdjacentHTML('beforeend',`<div class="ans2">✓ ${esc(q.pairs[k][1])}</div>`)});
+    document.querySelectorAll('.cl .ci').forEach((t,k)=>{const g=a[k]===q.pairs[k][1];t.classList.add(g?'good':'bad');if(!g)t.querySelector('.ct').insertAdjacentHTML('beforeend',`<div class="ans2">✓ ${hl(q.pairs[k][1])}</div>`)});
     document.querySelectorAll('.cr .ci').forEach(t=>t.classList.add('lock'));
   }
   else if(q.type==='tf')document.querySelectorAll('.trow').forEach((r,k)=>{
@@ -453,11 +455,11 @@ function mark(q,a){
   });
   else if(q.type==='match')document.querySelectorAll('.mrow').forEach((r,k)=>{
     const g=a[k]===q.pairs[k][1],s=r.querySelector('select');
-    s.disabled=true;s.classList.add(g?'good':'bad');if(!g)r.querySelector('.mr').insertAdjacentHTML('beforeend',`<div class="ans2">✓ ${esc(q.pairs[k][1])}</div>`);
+    s.disabled=true;s.classList.add(g?'good':'bad');if(!g)r.querySelector('.mr').insertAdjacentHTML('beforeend',`<div class="ans2">✓ ${hl(q.pairs[k][1])}</div>`);
   });
   else document.querySelectorAll('.slot').forEach(s=>{
     const k=+s.dataset.k,g=a[k]===q.pairs[k][1];
-    s.classList.add(g?'good':'bad');if(!g)s.insertAdjacentHTML('beforeend',`<small class="ans">✓ ${esc(q.pairs[k][1])}</small>`);
+    s.classList.add(g?'good':'bad');if(!g)s.insertAdjacentHTML('beforeend',`<small class="ans">✓ ${hl(q.pairs[k][1])}</small>`);
   });
 }
 function next(){if(!locked)return;i++;i<Q.length?show():finish()}
